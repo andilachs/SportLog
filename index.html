@@ -6,47 +6,56 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SportLog" />
-  <meta name="theme-color" content="#0B0E14" />
+  <meta name="theme-color" content="#07090E" />
   <title>SportLog – Minimalistisches Sport-Tracking</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0E14'/%3E%3Cpath d='M22 62 L38 40 L52 54 L76 26' fill='none' stroke='%23B4F838' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='76' cy='26' r='6' fill='%23B4F838'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B0E14'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='%23131822' stroke='%23232C3D' stroke-width='3'/%3E%3Cpath d='M40 112 L68 72 L94 98 L138 48' fill='none' stroke='%23B4F838' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='138' cy='48' r='10' fill='%23B4F838'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0B0E14;
-      --surface: #131822;
-      --surface-2: #19202D;
-      --surface-hover: #1E2736;
-      --border: #232C3D;
-      --text: #F2F5F9;
-      --text-muted: #93A0B8;
-      --text-dim: #66738B;
-      --accent: #B4F838;
-      --accent-dark: #8FD414;
-      --accent-text: #0B0E14;
-      --danger: #FF5C72;
-      --warning: #FFB547;
-      --ok: #38E59E;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      --radius: 16px;
-      --radius-sm: 12px;
-      --nav-h: 64px;
+      --bg: #07090E;
+      --surface: #111622;
+      --surface-glass: rgba(17, 22, 34, 0.78);
+      --surface-2: #171E2E;
+      --surface-hover: #1E273B;
+      --input-bg: #0C1018;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F5F7FC;
+      --text-muted: #98A4BC;
+      --text-dim: #66738E;
+      --accent: #C0FF38;
+      --accent-dark: #A1E619;
+      --accent-text: #07090E;
+      --accent-glow: rgba(192, 255, 56, 0.24);
+      --danger: #FF5C77;
+      --warning: #FFB84D;
+      --ok: #30E69E;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.28);
+      --radius: 22px;
+      --radius-sm: 15px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
 
     html[data-theme="light"] {
-      --bg: #F4F6FA;
+      --bg: #F1F4F9;
       --surface: #FFFFFF;
-      --surface-2: #EEF1F7;
-      --surface-hover: #E6EBF3;
-      --border: #DCE2EC;
-      --text: #111827;
-      --text-muted: #526077;
-      --text-dim: #7A879C;
+      --surface-glass: rgba(255, 255, 255, 0.84);
+      --surface-2: #F3F6FB;
+      --surface-hover: #E9EEF6;
+      --input-bg: #F6F8FC;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --text: #0F172A;
+      --text-muted: #526079;
+      --text-dim: #7C8AA3;
       --accent: #65A30D;
       --accent-dark: #4D7C0F;
       --accent-text: #FFFFFF;
-      --shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+      --accent-glow: rgba(101, 163, 13, 0.2);
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+      --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -59,16 +68,36 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 15px;
       line-height: 1.45;
       min-height: 100vh;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Mesh Background (pure radial gradients for smooth 60fps on iPhone) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(60vw 42vh at 8% -5%, rgba(192, 255, 56, 0.13), transparent 70%),
+        radial-gradient(55vw 40vh at 96% 8%, rgba(56, 189, 248, 0.12), transparent 72%),
+        radial-gradient(60vw 45vh at 50% 108%, rgba(167, 139, 250, 0.09), transparent 70%);
+    }
+    html[data-theme="light"] .ambient-bg {
+      background:
+        radial-gradient(60vw 42vh at 8% -5%, rgba(101, 163, 13, 0.12), transparent 70%),
+        radial-gradient(55vw 40vh at 96% 8%, rgba(14, 165, 233, 0.11), transparent 72%),
+        radial-gradient(60vw 45vh at 50% 108%, rgba(139, 92, 246, 0.07), transparent 70%);
     }
 
     button, input, select, textarea {
       font-family: inherit;
       color: inherit;
+      touch-action: manipulation;
     }
 
     /* Prevent iOS auto-zoom on input focus */
@@ -76,15 +105,20 @@
       font-size: 16px !important;
     }
 
-    .app-shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: calc(12px + var(--safe-top)) 16px calc(96px + var(--safe-bottom));
+    .tabular {
+      font-variant-numeric: tabular-nums;
     }
 
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 14px calc(106px + var(--safe-bottom));
+    }
     @media (min-width: 820px) {
       .app-shell {
-        padding: 20px 24px 48px;
+        padding: 20px 24px 52px;
       }
     }
 
@@ -93,17 +127,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 16px;
-      padding: 10px 14px;
-      background: var(--surface);
+      padding: 9px 11px 9px 12px;
+      background: var(--surface-glass);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
       position: sticky;
       top: calc(8px + var(--safe-top));
       z-index: 40;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
     }
 
     .brand {
@@ -112,31 +147,42 @@
       gap: 10px;
       cursor: pointer;
       user-select: none;
+      min-width: 0;
+      flex-shrink: 1;
     }
 
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #161E2B, #0B0F17);
+      border: 1px solid rgba(192, 255, 56, 0.28);
+      box-shadow: 0 4px 14px rgba(192, 255, 56, 0.14);
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
+    .brand-text {
+      min-width: 0;
+    }
+
     .brand-title {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-sub {
       font-size: 11px;
       color: var(--text-muted);
       display: none;
+      white-space: nowrap;
     }
-    @media (min-width: 480px) {
+    @media (min-width: 520px) {
       .brand-sub { display: block; }
     }
 
@@ -147,7 +193,7 @@
       gap: 4px;
       background: var(--surface-2);
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
     }
     @media (min-width: 820px) {
@@ -158,26 +204,29 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 14px;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 14px;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: all 0.16s ease;
+      white-space: nowrap;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .nav-btn:hover { color: var(--text); background: var(--surface-hover); }
     .nav-btn.active {
       background: var(--accent);
       color: var(--accent-text);
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     .sync-badge {
@@ -185,21 +234,28 @@
       align-items: center;
       gap: 6px;
       font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
+      font-weight: 700;
+      padding: 7px 11px;
+      min-height: 36px;
+      max-width: 128px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text-muted);
       cursor: pointer;
-      transition: border-color 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
-    .sync-badge:hover { border-color: var(--accent); }
+    .sync-badge:hover { border-color: var(--accent); color: var(--text); }
+    .sync-badge:active { transform: scale(0.95); }
     .sync-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--text-dim);
+      flex-shrink: 0;
     }
     .sync-badge.ok .sync-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
     .sync-badge.syncing .sync-dot { background: var(--warning); animation: pulse 1s infinite; }
@@ -207,37 +263,45 @@
 
     @keyframes pulse {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+      50% { opacity: 0.3; }
     }
 
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 13px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       display: grid;
       place-items: center;
       cursor: pointer;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
-    .icon-btn:hover { border-color: var(--accent); background: var(--surface-hover); }
+    .icon-btn:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    .icon-btn:active { transform: scale(0.93); }
 
-    /* Mobile Bottom Tab Bar */
+    /* Floating Pill Mobile Bottom Navigation (iOS Dock Style) */
     .bottom-nav {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 14px;
+      right: 14px;
+      bottom: calc(10px + var(--safe-bottom));
       z-index: 50;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--surface-glass);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px calc(8px + var(--safe-bottom));
+      gap: 4px;
+      padding: 6px;
     }
     @media (min-width: 820px) {
       .bottom-nav { display: none; }
@@ -251,96 +315,154 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      padding: 6px 4px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 600;
+      min-height: 50px;
+      padding: 7px 4px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       cursor: pointer;
-      transition: color 0.15s ease;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .tab-btn:active { transform: scale(0.93); }
     .tab-btn.active {
-      color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 6px 16px var(--accent-glow);
     }
 
-    /* Demo Banner */
-    .demo-banner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      border-radius: var(--radius-sm);
-      background: linear-gradient(90deg, rgba(180,248,56,0.12), rgba(56,229,158,0.08));
-      border: 1px solid rgba(180,248,56,0.3);
-      font-size: 13px;
-    }
-    .demo-banner strong { color: var(--accent); }
-    .demo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    /* Demo Banner removed in clean production build */
     /* Cards & Layout */
     .card {
-      background: var(--surface);
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 640px) {
+      .card { padding: 18px; }
     }
     .card-sm {
-      padding: 12px 14px;
+      padding: 12px 13px;
       border-radius: var(--radius-sm);
       background: var(--surface-2);
       border: 1px solid var(--border);
+      min-width: 0;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 16px;
+      gap: 14px;
     }
-    @media (min-width: 820px) {
-      .grid-2 { grid-template-columns: 1.25fr 0.75fr; }
+    @media (min-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1.28fr 0.72fr;
+        gap: 16px;
+      }
+    }
+
+    .stat-pair {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 480px) {
+      .stat-pair { grid-template-columns: 1fr 1fr; }
     }
 
     .kpi-row {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    @media (min-width: 600px) {
-      .kpi-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .kpi-row.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
     }
+    @media (min-width: 640px) {
+      .kpi-row.cols-3 { gap: 10px; }
+      .kpi-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
     .kpi {
-      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      border-radius: 18px;
+      padding: 13px 14px;
+      min-width: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi.hero {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 13%, var(--surface)), var(--surface-glass));
+      border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+    }
+    .kpi-row.cols-3 .kpi {
+      padding: 11px 10px;
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .kpi-row.cols-3 .kpi {
+        padding: 13px 14px;
+        text-align: left;
+      }
     }
     .kpi-label {
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .kpi-value {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 22px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-row.cols-3 .kpi-value {
+      font-size: 18px;
+      white-space: nowrap;
+    }
+    @media (min-width: 640px) {
+      .kpi-row.cols-3 .kpi-value { font-size: 22px; }
+    }
+    .kpi-unit {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
     }
     .kpi-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-dim);
-      margin-top: 2px;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .section-title {
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       margin: 0 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     /* Buttons */
@@ -348,80 +470,180 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
+      gap: 6px;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 13px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       cursor: pointer;
-      transition: all 0.15s ease;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn:hover { background: var(--surface-hover); border-color: var(--text-dim); }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.96); }
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
       color: var(--accent-text);
-      font-weight: 700;
+      box-shadow: 0 6px 18px var(--accent-glow);
     }
     .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
     .btn-danger {
-      background: rgba(255, 92, 114, 0.14);
-      border-color: rgba(255, 92, 114, 0.35);
+      background: rgba(255, 92, 119, 0.14);
+      border-color: rgba(255, 92, 119, 0.35);
       color: var(--danger);
     }
-    .btn-danger:hover { background: rgba(255, 92, 114, 0.24); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
-    .btn-block { width: 100%; padding: 13px 16px; font-size: 15px; }
+    .btn-danger:hover { background: rgba(255, 92, 119, 0.24); }
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+    .btn-block { width: 100%; min-height: 46px; padding: 12px 16px; font-size: 15px; }
 
-    /* Sport Grid */
+    /* Quick Pills in Workout Modal */
+    .quick-pills {
+      display: flex;
+      gap: 7px;
+      margin: -2px 0 14px;
+      flex-wrap: wrap;
+    }
+    .quick-pills .btn-sm {
+      flex: 1 1 auto;
+      border-radius: 999px;
+    }
+
+    .modal-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .modal-actions-row .btn-danger {
+      flex-shrink: 0;
+    }
+
+    /* Responsive Settings Buttons */
+    .settings-actions-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 480px) {
+      .settings-actions-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .settings-actions-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .settings-actions-3 .btn {
+      padding: 8px 6px;
+      font-size: 12.5px;
+    }
+
+    /* Bento Sport Grid */
     .sport-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
-    @media (min-width: 520px) {
-      .sport-grid { grid-template-columns: repeat(4, 1fr); }
+    @media (min-width: 560px) {
+      .sport-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .sport-card {
+      position: relative;
+      overflow: hidden;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 10px;
+      border-radius: 18px;
+      padding: 13px 12px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
+      gap: 9px;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      min-width: 0;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
       text-align: left;
+    }
+    .sport-card::after {
+      content: "";
+      position: absolute;
+      top: -26px;
+      right: -26px;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--sport-color, var(--accent)) 28%, transparent) 0%, transparent 72%);
+      pointer-events: none;
     }
     .sport-card:hover {
       background: var(--surface-hover);
-      border-color: var(--sport-color, var(--accent));
-      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--sport-color, var(--accent)) 55%, transparent);
+      transform: translateY(-2px);
     }
-    .sport-card:active { transform: scale(0.98); }
+    .sport-card:active { transform: scale(0.95); }
+    .sport-card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
     .sport-icon-wrap {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
       background: color-mix(in srgb, var(--sport-color, var(--accent)) 18%, transparent);
       color: var(--sport-color, var(--accent));
-      border: 1px solid color-mix(in srgb, var(--sport-color, var(--accent)) 35%, transparent);
+      border: 1px solid color-mix(in srgb, var(--sport-color, var(--accent)) 36%, transparent);
+    }
+    .sport-plus {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dim);
+      background: color-mix(in srgb, var(--text) 5%, transparent);
     }
     .sport-name {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
+      letter-spacing: -0.01em;
       line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      position: relative;
+      z-index: 1;
     }
     .sport-meta {
       font-size: 11px;
+      font-weight: 600;
       color: var(--text-muted);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      position: relative;
+      z-index: 1;
     }
 
     /* Workout List Item */
@@ -434,14 +656,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 11px 12px;
+      gap: 10px;
+      padding: 11px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      transition: border-color 0.15s ease;
+      border-radius: 16px;
+      min-width: 0;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
-    .workout-item:hover { border-color: var(--text-dim); }
+    .workout-item:hover { border-color: var(--border-strong); }
     .workout-left {
       display: flex;
       align-items: center;
@@ -450,191 +673,347 @@
       flex: 1;
       cursor: pointer;
     }
-    .workout-info { min-width: 0; }
+    .workout-info {
+      min-width: 0;
+      flex: 1;
+    }
     .workout-title {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .workout-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
     }
     .workout-metrics {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
-      margin-top: 4px;
+      margin-top: 5px;
     }
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
     .pill.accent {
       background: color-mix(in srgb, var(--accent) 16%, transparent);
-      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 42%, transparent);
       color: var(--accent);
     }
     .workout-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
+    .workout-actions .icon-btn {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 11px;
+    }
 
-    /* Segmented Controls */
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 16px;
+      border: 1px dashed var(--border-strong);
+      background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+      color: var(--text-muted);
+    }
+    .empty-state-title {
+      font-weight: 750;
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    /* Segmented Controls (Always crisp single-line on iPhone) */
     .segmented {
-      display: inline-flex;
-      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      background: var(--input-bg);
       border: 1px solid var(--border);
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 13px;
       gap: 3px;
-      flex-wrap: wrap;
+      width: 100%;
+    }
+    @media (min-width: 760px) {
+      .segmented { width: auto; }
     }
     .seg-btn {
+      flex: 1 1 0;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 8px 8px;
+      min-height: 34px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
+    }
+    @media (min-width: 760px) {
+      .seg-btn { flex: 0 0 auto; padding: 7px 14px; font-size: 13px; }
     }
     .seg-btn.active {
       background: var(--accent);
       color: var(--accent-text);
+      box-shadow: 0 4px 12px var(--accent-glow);
     }
 
-    /* Form Controls */
+    /* Form Controls (iOS Safari safe!) */
     .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
       margin-bottom: 12px;
+      min-width: 0;
     }
     .field label {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
     }
     .input {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 13px;
+      border-radius: 13px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--input-bg);
       color: var(--text);
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .input:focus { border-color: var(--accent); }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    input[type="text"].input,
+    input[type="password"].input,
+    input[type="date"].input,
+    input[type="time"].input,
+    select.input {
+      -webkit-appearance: none;
+      appearance: none;
     }
-
-    /* History Period Nav & Calendar */
-    .period-bar {
+    input[type="date"].input,
+    input[type="time"].input {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      line-height: 1.25;
+    }
+    select.input {
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
+    }
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .search-input {
+      border-radius: 999px;
+      padding-left: 16px;
+      margin-bottom: 12px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
-      flex-wrap: wrap;
+    }
+    .form-row > * { min-width: 0; }
+
+    /* Responsive History & Wrapped Toolbars (Zero Overlap!) */
+    .period-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       margin-bottom: 14px;
+    }
+    @media (min-width: 760px) {
+      .period-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
     }
     .period-nav {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      width: 100%;
+    }
+    @media (min-width: 760px) {
+      .period-nav { width: auto; min-width: 245px; }
     }
     .period-label {
-      font-weight: 700;
-      font-size: 15px;
-      min-width: 150px;
+      font-weight: 800;
+      font-size: 14.5px;
+      letter-spacing: -0.02em;
       text-align: center;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .history-filter-row select {
+      flex: 1;
+      min-width: 0;
+    }
+    @media (min-width: 760px) {
+      .history-filter-row {
+        width: auto;
+        min-width: 250px;
+      }
     }
 
+    .wrapped-custom-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    @media (min-width: 640px) {
+      .wrapped-custom-row {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+      .wrapped-custom-row .form-row { flex: 1; }
+      .wrapped-custom-row .btn { width: auto; }
+    }
+
+    .sport-detail-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Week & Month Calendar (Balanced on 360px–430px iPhone) */
     .week-bars {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      padding: 12px 0 4px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      padding: 6px 0 2px;
+    }
+    @media (min-width: 640px) {
+      .week-bars { gap: 8px; }
     }
     .week-day {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding: 8px 4px;
-      border-radius: 10px;
+      gap: 4px;
+      padding: 9px 2px;
+      border-radius: 13px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       cursor: pointer;
+      min-width: 0;
+      transition: border-color 0.14s ease, transform 0.12s ease;
     }
-    .week-day.selected { border-color: var(--accent); }
+    .week-day:active { transform: scale(0.94); }
+    .week-day.selected {
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+      border-color: var(--accent);
+    }
     .week-day.today { box-shadow: inset 0 0 0 1px var(--accent); }
-    .week-day-name { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-    .week-day-num { font-size: 12px; font-weight: 700; }
-    .week-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 12px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .week-day-name { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
+    .week-day-num { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .week-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 10px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
 
     .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    @media (min-width: 640px) {
+      .cal-grid { gap: 6px; }
     }
     .cal-head {
       text-align: center;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
       font-weight: 700;
       padding-bottom: 4px;
     }
     .cal-cell {
-      min-height: 54px;
-      padding: 6px;
+      min-height: 46px;
+      padding: 5px 3px;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: space-between;
+      gap: 3px;
       cursor: pointer;
+      min-width: 0;
       transition: border-color 0.12s ease;
+    }
+    @media (min-width: 640px) {
+      .cal-cell {
+        min-height: 54px;
+        padding: 6px;
+        align-items: flex-start;
+      }
     }
     .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-cell.today { border-color: var(--accent); }
-    .cal-cell.selected { background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); border-color: var(--accent); }
-    .cal-num { font-size: 12px; font-weight: 700; }
+    .cal-cell.selected {
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+      border-color: var(--accent);
+    }
+    .cal-num { font-size: 11.5px; font-weight: 750; font-variant-numeric: tabular-nums; }
 
     /* Bar chart (6 months) */
     .bar-chart {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
       align-items: end;
       height: 120px;
-      padding-top: 16px;
+      padding-top: 14px;
     }
     .bar-col {
       display: flex;
@@ -647,21 +1026,21 @@
     .bar-fill {
       width: 100%;
       max-width: 44px;
-      border-radius: 8px 8px 4px 4px;
+      border-radius: 10px 10px 4px 4px;
       background: var(--sport-color, var(--accent));
       min-height: 6px;
       transition: height 0.3s ease;
     }
-    .bar-val { font-size: 11px; font-weight: 700; }
-    .bar-lbl { font-size: 11px; color: var(--text-muted); }
+    .bar-val { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .bar-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
-    /* Wrapped Story Slides */
+    /* Wrapped Story Slides (Cool Spotify Aesthetic) */
     .wrapped-stage {
       position: relative;
-      border-radius: 22px;
+      border-radius: 26px;
       overflow: hidden;
-      min-height: 440px;
-      padding: 20px 22px 24px;
+      min-height: 430px;
+      padding: 20px 20px 22px;
       color: #FFFFFF;
       display: flex;
       flex-direction: column;
@@ -669,12 +1048,28 @@
       user-select: none;
       touch-action: pan-y;
       box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .wrapped-slide-0 { background: linear-gradient(145deg, #101828 0%, #1F3A1D 55%, #0F2922 100%); }
-    .wrapped-slide-1 { background: linear-gradient(145deg, #1A1033 0%, #3B1D5E 55%, #162447 100%); }
-    .wrapped-slide-2 { background: linear-gradient(145deg, #0D2538 0%, #0F4C5C 55%, #1B263B 100%); }
-    .wrapped-slide-3 { background: linear-gradient(145deg, #2D1B0E 0%, #6D2E1B 55%, #1E1E2C 100%); }
-    .wrapped-slide-4 { background: linear-gradient(145deg, #0B0E14 0%, #1C2612 60%, #131822 100%); border: 1px solid rgba(180,248,56,0.4); }
+    .wrapped-stage > * {
+      position: relative;
+      z-index: 1;
+    }
+    .story-glow {
+      position: absolute !important;
+      z-index: 0 !important;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      right: -70px;
+      bottom: -70px;
+      background: radial-gradient(circle, rgba(192, 255, 56, 0.32), transparent 70%);
+      pointer-events: none;
+    }
+    .wrapped-slide-0 { background: linear-gradient(150deg, #0E172A 0%, #1C3F19 56%, #0B2523 100%); }
+    .wrapped-slide-1 { background: linear-gradient(150deg, #170C36 0%, #4C1D95 55%, #162447 100%); }
+    .wrapped-slide-2 { background: linear-gradient(150deg, #0A2540 0%, #0E5A6F 55%, #151E32 100%); }
+    .wrapped-slide-3 { background: linear-gradient(150deg, #32180E 0%, #833219 55%, #1B1726 100%); }
+    .wrapped-slide-4 { background: linear-gradient(150deg, #090C12 0%, #1C2B10 58%, #101622 100%); border-color: rgba(192, 255, 56, 0.45); }
 
     .story-progress {
       display: grid;
@@ -685,31 +1080,33 @@
     .progress-track {
       height: 4px;
       border-radius: 99px;
-      background: rgba(255,255,255,0.22);
+      background: rgba(255, 255, 255, 0.24);
       overflow: hidden;
     }
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: #B4F838;
+      background: #C0FF38;
       border-radius: 99px;
+      transition: width 0.25s ease;
     }
     .progress-fill.done { width: 100%; }
 
     .wrapped-big {
-      font-size: clamp(52px, 11vw, 84px);
+      font-size: clamp(50px, 13vw, 86px);
       font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      color: #B4F838;
+      letter-spacing: -0.045em;
+      line-height: 0.98;
+      color: #C0FF38;
+      font-variant-numeric: tabular-nums;
     }
     .wrapped-kicker {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: rgba(255,255,255,0.72);
-      margin-bottom: 8px;
+      letter-spacing: 0.13em;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 10px;
     }
     .wrapped-rank-item {
       display: flex;
@@ -717,82 +1114,137 @@
       justify-content: space-between;
       gap: 12px;
       padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.09);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
       margin-bottom: 8px;
     }
     .wrapped-rank-bar {
       height: 6px;
       border-radius: 99px;
-      background: #B4F838;
-      margin-top: 5px;
+      background: #C0FF38;
+      margin-top: 6px;
+    }
+    .wrapped-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .wrapped-mini-box {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 11px 12px;
+      border-radius: 14px;
+      min-width: 0;
     }
     .wrapped-controls {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-top: 14px;
-      flex-wrap: wrap;
+    }
+    .wrapped-controls .btn {
+      padding: 9px 10px;
+      font-size: 13.5px;
     }
 
-    /* Modals */
+    /* Native iOS Bottom-Sheet Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(5, 8, 14, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(4, 7, 13, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
     }
     @media (min-width: 640px) {
-      .modal-backdrop { align-items: center; }
+      .modal-backdrop { align-items: center; padding: 20px; }
     }
     .modal {
       width: 100%;
       max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 10px 18px calc(20px + var(--safe-bottom));
       box-shadow: var(--shadow);
+    }
+    @media (min-width: 640px) {
+      .modal { padding: 18px 20px 22px; border-radius: 24px; }
+    }
+    .modal-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+    @media (min-width: 640px) {
+      .modal-grabber { display: none; }
     }
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 14px;
     }
     .modal-title {
       font-size: 18px;
-      font-weight: 800;
+      font-weight: 850;
+      letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .cfg-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 14px;
+      cursor: pointer;
+      font-size: 13.5px;
+      min-height: 36px;
+    }
+    .cfg-check input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
     }
 
     /* Toast */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(82px + var(--safe-bottom));
+      bottom: calc(86px + var(--safe-bottom));
       transform: translateX(-50%);
       z-index: 150;
       background: var(--accent);
       color: var(--accent-text);
       padding: 10px 18px;
       border-radius: 999px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 13px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 10px 28px var(--accent-glow);
       opacity: 0;
       pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .toast.show {
@@ -809,17 +1261,18 @@
   </style>
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true"></div>
   <div class="app-shell">
     <!-- Top Navigation -->
     <header class="topbar">
       <div class="brand" id="brandHome" title="Zur Startseite">
         <div class="brand-logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4F838" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0FF38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="3 17 9 11 13 15 21 7"></polyline>
-            <circle cx="21" cy="7" r="2" fill="#B4F838"></circle>
+            <circle cx="21" cy="7" r="2" fill="#C0FF38"></circle>
           </svg>
         </div>
-        <div>
+        <div class="brand-text">
           <div class="brand-title">SportLog</div>
           <div class="brand-sub">Lokal &amp; Gist-Sync</div>
         </div>
@@ -970,12 +1423,24 @@
         return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
       }
 
-      // Parse YYYY-MM-DD and HH:MM strictly as local time and return ISO string preserving instant
       function combineLocalToISO(dateStr, timeStr) {
-        const [y, m, d] = dateStr.split("-").map(Number);
-        const [hh, mm] = (timeStr || "12:00").split(":").map(Number);
-        const dt = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0, 0);
+        const now = new Date();
+        const [y, m, d] = (dateStr || toLocalDateStr(now)).split("-").map(Number);
+        const [hh, mm] = (timeStr || toLocalTimeStr(now)).split(":").map(Number);
+        const dt = new Date(
+          y || now.getFullYear(),
+          (m || now.getMonth() + 1) - 1,
+          d || now.getDate(),
+          Number.isFinite(hh) ? hh : 12,
+          Number.isFinite(mm) ? mm : 0,
+          0,
+          0
+        );
         return dt.toISOString();
+      }
+
+      function formatShortDayMonth(d) {
+        return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.`;
       }
 
       function formatDateDE(isoOrDate) {
@@ -1105,7 +1570,10 @@
       }
 
       function applyTheme(theme) {
-        document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+        const isLight = theme === "light";
+        document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", isLight ? "#F1F4F9" : "#07090E");
       }
 
       function mergeDatasets(local, remote) {
@@ -1150,7 +1618,7 @@
         badge.className = "sync-badge " + (status === "local" ? "" : status);
         if (status === "local") text.textContent = "Lokal";
         if (status === "ok") text.textContent = "Sync OK";
-        if (status === "syncing") text.textContent = "Synchronisiere…";
+        if (status === "syncing") text.textContent = "Sync…";
         if (status === "error") text.textContent = "Fehler";
         badge.title = err || `Status: ${text.textContent}`;
       }
@@ -1310,13 +1778,14 @@
         backdrop.style.zIndex = "120";
         backdrop.innerHTML = `
           <div class="modal" role="alertdialog" aria-modal="true" style="max-width:380px;">
+            <div class="modal-grabber" aria-hidden="true"></div>
             <div class="modal-header">
               <div class="modal-title">Bestätigen</div>
               <button type="button" class="icon-btn" data-confirm-cancel aria-label="Schließen">✕</button>
             </div>
             <div class="modal-body">
               <p style="margin:0 0 18px;">${escapeHtml(message)}</p>
-              <div style="display:flex;gap:8px;">
+              <div class="form-row">
                 <button type="button" class="btn btn-block" data-confirm-cancel>Abbrechen</button>
                 <button type="button" class="btn btn-danger btn-block" data-confirm-ok>Löschen</button>
               </div>
@@ -1342,6 +1811,7 @@
         root.innerHTML = `
           <div class="modal-backdrop" id="modalBackdrop">
             <div class="modal" role="dialog" aria-modal="true">
+              <div class="modal-grabber" aria-hidden="true"></div>
               <div class="modal-header">
                 <div class="modal-title">${titleHtml}</div>
                 <button class="icon-btn" id="closeModalBtn" aria-label="Schließen">✕</button>
@@ -1391,7 +1861,7 @@
               </div>
             </div>
 
-            <div style="display:flex;gap:6px;margin:-4px 0 14px;flex-wrap:wrap;">
+            <div class="quick-pills">
               <button type="button" class="btn btn-sm" id="qNow">Jetzt</button>
               <button type="button" class="btn btn-sm" id="qMinus1">Heute -1h</button>
               <button type="button" class="btn btn-sm" id="qYest">Gestern</button>
@@ -1404,9 +1874,9 @@
               <input class="input" type="text" id="wfNote" placeholder="z.B. Rheinrunde, Beine, gutes Match…" value="${escapeHtml(workout?.note || "")}" />
             </div>
 
-            <div style="display:flex;gap:8px;margin-top:16px;">
+            <div class="modal-actions-row">
               ${isEdit ? `<button type="button" class="btn btn-danger" id="wfDelete">Löschen</button>` : ""}
-              <button type="submit" class="btn btn-primary btn-block">${isEdit ? "Änderungen speichern" : "Einheit speichern"}</button>
+              <button type="submit" class="btn btn-primary btn-block">${isEdit ? "Speichern" : "Einheit speichern"}</button>
             </div>
           </form>
         `;
@@ -1414,20 +1884,28 @@
         openModal(title, body);
 
         const renderDynamicFields = () => {
-          const sp = getSport(document.getElementById("wfSport").value);
+          const spId = document.getElementById("wfSport").value;
+          const sp = getSport(spId);
           const container = document.getElementById("wfDynamicFields");
-          const distVal = workout?.distanceKm ?? "";
-          const durVal = workout?.durationMin ?? "";
+          const existingDist = document.getElementById("wfDist");
+          const existingDur = document.getElementById("wfDur");
+          const distVal = existingDist
+            ? existingDist.value
+            : (workout && workout.distanceKm != null ? String(workout.distanceKm).replace(".", ",") : "");
+          const durVal = existingDur
+            ? existingDur.value
+            : (workout && workout.durationMin != null ? String(workout.durationMin) : "");
+
           if (sp.hasDistance) {
             container.innerHTML = `
               <div class="form-row">
                 <div class="field">
                   <label>Distanz (km, optional)</label>
-                  <input class="input" type="text" inputmode="decimal" id="wfDist" placeholder="z.B. 10,5" value="${distVal !== "" ? String(distVal).replace(".", ",") : ""}" />
+                  <input class="input" type="text" inputmode="decimal" id="wfDist" placeholder="z.B. 10,5" value="${escapeHtml(distVal)}" />
                 </div>
                 <div class="field">
                   <label>Dauer (min, optional)</label>
-                  <input class="input" type="text" inputmode="decimal" id="wfDur" placeholder="z.B. 52" value="${durVal !== "" ? durVal : ""}" />
+                  <input class="input" type="text" inputmode="decimal" id="wfDur" placeholder="z.B. 52" value="${escapeHtml(durVal)}" />
                 </div>
               </div>
               <div id="wfLivePace" class="small muted" style="margin:-6px 0 12px;min-height:16px;"></div>
@@ -1447,7 +1925,7 @@
             container.innerHTML = `
               <div class="field">
                 <label>Dauer (min, optional)</label>
-                <input class="input" type="text" inputmode="decimal" id="wfDur" placeholder="z.B. 60" value="${durVal !== "" ? durVal : ""}" />
+                <input class="input" type="text" inputmode="decimal" id="wfDur" placeholder="z.B. 60" value="${escapeHtml(durVal)}" />
               </div>
             `;
           }
@@ -1584,8 +2062,8 @@
       function openSettingsModal() {
         const cfg = state.config;
         openModal("Einstellungen &amp; GitHub Gist Sync", `
-          <div class="card-sm" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-            <div>
+          <div class="card-sm" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <div style="min-width:0;">
               <div style="font-weight:700;">Erscheinungsbild</div>
               <div class="small muted">Dunkles Matte-Design oder Light Mode</div>
             </div>
@@ -1603,19 +2081,19 @@
             <input class="input" type="text" id="cfgGistId" placeholder="z.B. a1b2c3d4e5f6..." value="${escapeHtml(cfg.gistId)}" />
           </div>
 
-          <label style="display:flex;align-items:center;gap:8px;margin:10px 0 14px;cursor:pointer;font-size:14px;">
+          <label class="cfg-check">
             <input type="checkbox" id="cfgAutoSync" ${cfg.autoSync ? "checked" : ""} />
-            Auto-Sync aktivieren (Pull beim Start, Push bei Änderung)
+            <span>Auto-Sync aktivieren (Pull beim Start, Push bei Änderung)</span>
           </label>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div class="settings-actions-2">
             <button type="button" class="btn btn-primary" id="saveCfgBtn">Konfig speichern</button>
-            <button type="button" class="btn" id="createGistBtn">Neuen privaten Gist erstellen</button>
+            <button type="button" class="btn" id="createGistBtn">Neuen Gist erstellen</button>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
-            <button type="button" class="btn btn-sm" id="btnSyncNow">Jetzt syncen</button>
-            <button type="button" class="btn btn-sm" id="btnPull">Aus Gist laden</button>
-            <button type="button" class="btn btn-sm" id="btnPush">In Gist speichern</button>
+          <div class="settings-actions-3">
+            <button type="button" class="btn btn-sm" id="btnSyncNow">Syncen</button>
+            <button type="button" class="btn btn-sm" id="btnPull">Laden</button>
+            <button type="button" class="btn btn-sm" id="btnPush">Speichern</button>
           </div>
 
           <div class="card-sm" style="margin-bottom:12px;">
@@ -1634,7 +2112,7 @@
             <ol class="small muted" style="padding-left:18px;margin:8px 0 0;line-height:1.55;">
               <li>Diese <code>index.html</code> in ein GitHub-Repo hochladen und in den Repo-Settings unter <strong>Pages</strong> aktivieren.</li>
               <li>Unter <em>GitHub → Settings → Developer Settings → Tokens (classic)</em> einen Token nur mit Haken bei <strong>gist</strong> erzeugen und oben eintragen.</li>
-              <li>Auf <strong>„Neuen privaten Gist erstellen“</strong> klicken. Die Gist-ID auf dem zweiten Gerät (iPhone/Mac) eintragen – fertig!</li>
+              <li>Auf <strong>„Neuen Gist erstellen“</strong> klicken. Die Gist-ID auf dem zweiten Gerät (iPhone/Mac) eintragen – fertig!</li>
             </ol>
           </details>
         `);
@@ -1727,10 +2205,10 @@
               </div>
             </div>
             <div class="workout-actions">
-              <button class="icon-btn" style="width:34px;height:34px;" data-edit-id="${w.id}" title="Bearbeiten" aria-label="Bearbeiten">
+              <button class="icon-btn" data-edit-id="${w.id}" title="Bearbeiten" aria-label="Bearbeiten">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
-              <button class="icon-btn" style="width:34px;height:34px;color:var(--danger);" data-del-id="${w.id}" title="Löschen" aria-label="Löschen">
+              <button class="icon-btn" style="color:var(--danger);" data-del-id="${w.id}" title="Löschen" aria-label="Löschen">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
               </button>
             </div>
@@ -1741,6 +2219,7 @@
       // ---------- View 1: Loggen ----------
       function renderLogView(main) {
         const now = new Date();
+        const curYear = now.getFullYear();
         const wk = getISOWeekInfo(now);
         const wkWorkouts = workoutsInRange(wk.start, wk.end);
         const wkKm = wkWorkouts.reduce((a, w) => a + (w.distanceKm || 0), 0);
@@ -1750,24 +2229,32 @@
         const mWorkouts = workoutsInRange(mStart, mEnd);
         const mKm = mWorkouts.reduce((a, w) => a + (w.distanceKm || 0), 0);
 
+        const allWs = sortedWorkouts();
+        const yearCounts = {};
+        for (const w of allWs) {
+          if (new Date(w.timestamp).getFullYear() === curYear) {
+            yearCounts[w.sportId] = (yearCounts[w.sportId] || 0) + 1;
+          }
+        }
+
         const allSports = getAllSports();
         const q = state.sportSearch.trim().toLowerCase();
         const visibleSports = q
           ? allSports.filter((s) => s.name.toLowerCase().includes(q))
           : (state.showAllSports ? allSports : allSports.filter((s) => s.primary));
 
-        const recent = sortedWorkouts().slice(0, 5);
+        const recent = allWs.slice(0, 5);
 
         main.innerHTML = `
           <div class="kpi-row">
-            <div class="kpi">
-              <div class="kpi-label">Diese Woche (KW ${wk.week})</div>
-              <div class="kpi-value">${wkWorkouts.length} <span style="font-size:14px;font-weight:600;color:var(--text-muted)">Einheiten</span></div>
+            <div class="kpi hero">
+              <div class="kpi-label">Woche · KW ${wk.week}</div>
+              <div class="kpi-value">${wkWorkouts.length}<span class="kpi-unit">${wkWorkouts.length === 1 ? "Einheit" : "Einheiten"}</span></div>
               <div class="kpi-sub">${wkKm > 0 ? `${fmtNumDE(wkKm, 1)} km unterwegs` : "Fokus auf Konstanz"}</div>
             </div>
             <div class="kpi">
-              <div class="kpi-label">${now.toLocaleDateString("de-DE", { month: "long", year: "numeric" })}</div>
-              <div class="kpi-value">${mWorkouts.length} <span style="font-size:14px;font-weight:600;color:var(--text-muted)">Einheiten</span></div>
+              <div class="kpi-label">${now.toLocaleDateString("de-DE", { month: "long" })} ${curYear}</div>
+              <div class="kpi-value">${mWorkouts.length}<span class="kpi-unit">${mWorkouts.length === 1 ? "Einheit" : "Einheiten"}</span></div>
               <div class="kpi-sub">${mKm > 0 ? `${fmtNumDE(mKm, 1)} km gesamt` : "Guter Start"}</div>
             </div>
           </div>
@@ -1777,20 +2264,26 @@
               <div class="section-title">
                 <span>Training loggen</span>
                 <button class="btn btn-sm" id="toggleAllSportsBtn">
-                  ${state.showAllSports ? "Weniger zeigen" : "+ Weitere Sportarten"}
+                  ${state.showAllSports ? "Weniger" : "+ Weitere"}
                 </button>
               </div>
-              <input class="input" id="sportSearchInput" placeholder="Sportart suchen…" value="${escapeHtml(state.sportSearch)}" style="margin-bottom:12px;" />
+              <input class="input search-input" type="text" id="sportSearchInput" placeholder="Sportart suchen…" value="${escapeHtml(state.sportSearch)}" />
               <div class="sport-grid">
-                ${visibleSports.map((s) => `
+                ${visibleSports.map((s) => {
+                  const yc = yearCounts[s.id] || 0;
+                  return `
                   <button class="sport-card" style="--sport-color:${s.color}" data-log-sport="${s.id}">
-                    <div class="sport-icon-wrap" style="--sport-color:${s.color}">
-                      ${ICONS[s.icon] || ICONS.star}
+                    <div class="sport-card-top">
+                      <div class="sport-icon-wrap" style="--sport-color:${s.color}">
+                        ${ICONS[s.icon] || ICONS.star}
+                      </div>
+                      <span class="sport-plus" aria-hidden="true">+</span>
                     </div>
                     <div class="sport-name">${escapeHtml(s.name)}</div>
-                    <div class="sport-meta">${s.hasDistance ? "Distanz &amp; Dauer" : "Quick-Log"}</div>
+                    <div class="sport-meta">${yc > 0 ? `${yc}× in ${curYear}` : (s.hasDistance ? "Distanz &amp; Dauer" : "Quick-Log")}</div>
                   </button>
-                `).join("")}
+                `;
+                }).join("")}
               </div>
             </section>
 
@@ -1800,7 +2293,12 @@
                 <button class="btn btn-sm" id="goHistoryBtn">Alle</button>
               </div>
               <div class="workout-list">
-                ${recent.length ? recent.map(renderWorkoutItem).join("") : `<div class="muted small">Noch keine Einheiten vorhanden.</div>`}
+                ${recent.length ? recent.map(renderWorkoutItem).join("") : `
+                  <div class="empty-state">
+                    <div class="empty-state-title">Noch keine Einheiten</div>
+                    <div class="small">Tippe links oder oben auf eine Sportart, um loszulegen.</div>
+                  </div>
+                `}
               </div>
             </section>
           </div>
@@ -1815,8 +2313,10 @@
           const pos = e.target.selectionStart;
           render();
           const inp = document.getElementById("sportSearchInput");
-          inp.focus();
-          inp.setSelectionRange(pos, pos);
+          if (inp) {
+            inp.focus();
+            inp.setSelectionRange(pos, pos);
+          }
         });
         document.getElementById("goHistoryBtn").addEventListener("click", () => switchView("history"));
         main.querySelectorAll("[data-log-sport]").forEach((btn) => {
@@ -1839,7 +2339,7 @@
 
         if (mode === "week") {
           const wk = getISOWeekInfo(cur);
-          label = `KW ${wk.week} · ${formatDateDE(wk.start)} – ${formatDateDE(wk.end)}`;
+          label = `KW ${wk.week} · ${formatShortDayMonth(wk.start)}–${formatShortDayMonth(wk.end)}`;
           list = workoutsInRange(wk.start, wk.end, filter);
 
           const days = [];
@@ -1876,7 +2376,7 @@
             cells += `
               <div class="cal-cell ${ds === todayStr ? "today" : ""} ${state.historySelectedDay === ds ? "selected" : ""}" data-pick-day="${ds}">
                 <div class="cal-num">${day}</div>
-                <div class="week-dots" style="justify-content:flex-start;">
+                <div class="week-dots">
                   ${dItems.slice(0, 4).map((w) => `<span class="dot" style="background:${getSport(w.sportId).color}"></span>`).join("")}
                 </div>
               </div>
@@ -1892,48 +2392,55 @@
           : list;
 
         main.innerHTML = `
-          <div class="card" style="margin-bottom:16px;">
-            <div class="period-bar">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="period-toolbar">
               <div class="segmented">
-                <button class="seg-btn ${mode === "week" ? "active" : ""}" data-hmode="week">Wochenbasis</button>
-                <button class="seg-btn ${mode === "month" ? "active" : ""}" data-hmode="month">Monatsbasis</button>
+                <button class="seg-btn ${mode === "week" ? "active" : ""}" data-hmode="week">Woche</button>
+                <button class="seg-btn ${mode === "month" ? "active" : ""}" data-hmode="month">Monat</button>
               </div>
               <div class="period-nav">
                 <button class="icon-btn" id="hPrev" aria-label="Zurück">‹</button>
                 <div class="period-label">${label}</div>
                 <button class="icon-btn" id="hNext" aria-label="Vor">›</button>
-                <button class="btn btn-sm" id="hToday">Heute</button>
               </div>
-              <select class="input" id="hSportFilter" style="width:auto;min-width:160px;">
-                <option value="all" ${filter === "all" ? "selected" : ""}>Alle Sportarten</option>
-                ${allSports.map((s) => `<option value="${s.id}" ${filter === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
-              </select>
+              <div class="history-filter-row">
+                <button class="btn btn-sm" id="hToday">Heute</button>
+                <select class="input" id="hSportFilter">
+                  <option value="all" ${filter === "all" ? "selected" : ""}>Alle Sportarten</option>
+                  ${allSports.map((s) => `<option value="${s.id}" ${filter === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+                </select>
+              </div>
             </div>
             ${visualHtml}
           </div>
 
-          <div class="kpi-row cols-4" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi-row cols-3">
             <div class="kpi">
               <div class="kpi-label">Einheiten</div>
               <div class="kpi-value">${list.length}</div>
             </div>
             <div class="kpi">
-              <div class="kpi-label">Gesamt-Dauer</div>
+              <div class="kpi-label">Dauer</div>
               <div class="kpi-value">${totalMin ? `${fmtNumDE(totalMin / 60, 1)} h` : "–"}</div>
             </div>
             <div class="kpi">
-              <div class="kpi-label">Distanz (Lauf/Rad)</div>
+              <div class="kpi-label">Distanz</div>
               <div class="kpi-value">${totalKm ? `${fmtNumDE(totalKm, 1)} km` : "–"}</div>
             </div>
           </div>
 
           <div class="card">
             <div class="section-title">
-              <span>${state.historySelectedDay ? `Einheiten am ${formatDateDE(state.historySelectedDay + "T12:00:00")}` : "Alle Einheiten im Zeitraum"}</span>
-              ${state.historySelectedDay ? `<button class="btn btn-sm" id="clearDayFilter">Filter aufheben</button>` : ""}
+              <span>${state.historySelectedDay ? `Am ${formatDateDE(state.historySelectedDay + "T12:00:00")}` : "Einheiten im Zeitraum"}</span>
+              ${state.historySelectedDay ? `<button class="btn btn-sm" id="clearDayFilter">Alle zeigen</button>` : ""}
             </div>
             <div class="workout-list">
-              ${displayed.length ? displayed.map(renderWorkoutItem).join("") : `<div class="muted small">Keine Einheiten in diesem Zeitraum.</div>`}
+              ${displayed.length ? displayed.map(renderWorkoutItem).join("") : `
+                <div class="empty-state">
+                  <div class="empty-state-title">Keine Einheiten gefunden</div>
+                  <div class="small">Wähle einen anderen Zeitraum oder logge eine neue Einheit.</div>
+                </div>
+              `}
             </div>
           </div>
         `;
@@ -2068,33 +2575,33 @@
         const maxBar = Math.max(1, ...bars.map((b) => b.count));
 
         main.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
-            <button class="btn btn-sm" id="backToSports">← Alle Sportarten</button>
-            <button class="btn btn-primary btn-sm" id="quickLogSport">+ Jetzt ${escapeHtml(sp.name)} loggen</button>
+          <div class="sport-detail-bar">
+            <button class="btn btn-sm" id="backToSports">← Sportarten</button>
+            <button class="btn btn-primary btn-sm" id="quickLogSport">+ ${escapeHtml(sp.name)}</button>
           </div>
 
-          <div class="card" style="margin-bottom:16px;">
+          <div class="card" style="margin-bottom:14px;">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-              <div class="sport-icon-wrap" style="--sport-color:${sp.color};width:44px;height:44px;">
+              <div class="sport-icon-wrap" style="--sport-color:${sp.color};width:46px;height:46px;">
                 ${ICONS[sp.icon] || ICONS.star}
               </div>
-              <div>
-                <h2 style="margin:0;font-size:22px;letter-spacing:-0.02em;">${escapeHtml(sp.name)}</h2>
+              <div style="min-width:0;">
+                <h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(sp.name)}</h2>
                 <div class="muted small">Gesamt seit Aufzeichnung: ${items.length} Einheiten</div>
               </div>
             </div>
 
-            <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+            <div class="stat-pair">
               <div class="card-sm">
                 <div class="small muted">Letzte 30 Tage</div>
-                <div style="font-size:15px;margin-top:4px;">
-                  Du hast im letzten Monat <strong style="color:var(--accent);font-size:19px;">${last30Count} Mal</strong> ${escapeHtml(sp.name)} gemacht.
+                <div style="font-size:14.5px;margin-top:4px;">
+                  Du hast im letzten Monat <strong class="tabular" style="color:var(--accent);font-size:18px;">${last30Count} Mal</strong> ${escapeHtml(sp.name)} gemacht.
                 </div>
               </div>
               <div class="card-sm">
                 <div class="small muted">Jahresbilanz</div>
-                <div style="font-size:15px;margin-top:4px;">
-                  Im Jahr ${curYear} bisher <strong style="color:var(--accent);font-size:19px;">${yearCount} Mal</strong>.
+                <div style="font-size:14.5px;margin-top:4px;">
+                  Im Jahr ${curYear} bisher <strong class="tabular" style="color:var(--accent);font-size:18px;">${yearCount} Mal</strong>.
                 </div>
               </div>
             </div>
@@ -2146,7 +2653,7 @@
         const c = state.wrappedCursor;
         if (m === "week") {
           const wk = getISOWeekInfo(c);
-          return { start: wk.start, end: wk.end, title: `KW ${wk.week} · ${formatDateDE(wk.start)} – ${formatDateDE(wk.end)}` };
+          return { start: wk.start, end: wk.end, title: `KW ${wk.week} · ${formatShortDayMonth(wk.start)}–${formatShortDayMonth(wk.end)}` };
         }
         if (m === "month") {
           const start = new Date(c.getFullYear(), c.getMonth(), 1);
@@ -2161,8 +2668,9 @@
             title: `Sport-Jahr ${y}`,
           };
         }
-        const [fy, fm, fd] = state.wrappedCustomFrom.split("-").map(Number);
-        const [ty, tm, td] = state.wrappedCustomTo.split("-").map(Number);
+        const todayFallback = toLocalDateStr(new Date());
+        const [fy, fm, fd] = (state.wrappedCustomFrom || todayFallback).split("-").map(Number);
+        const [ty, tm, td] = (state.wrappedCustomTo || todayFallback).split("-").map(Number);
         const start = new Date(fy, (fm || 1) - 1, fd || 1, 0, 0, 0, 0);
         const end = new Date(ty, (tm || 1) - 1, td || 1, 23, 59, 59, 999);
         return { start, end, title: `${formatDateDE(start)} – ${formatDateDE(end)}` };
@@ -2313,20 +2821,22 @@
             <div>
               <div class="wrapped-kicker">Unterwegs · Distanz &amp; Zeit</div>
               <div class="wrapped-big">${s.totalKm > 0 ? fmtNumDE(s.totalKm, 1) : fmtNumDE(s.totalMin / 60, 1)}</div>
-              <div style="font-size:20px;font-weight:800;margin-top:4px;">${s.totalKm > 0 ? "Kilometer zurückgelegt" : "Stunden trainiert"}</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;">
-                <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:12px;">
+              <div style="font-size:20px;font-weight:800;margin-top:6px;">${s.totalKm > 0 ? "Kilometer zurückgelegt" : "Stunden trainiert"}</div>
+              <div class="wrapped-stat-grid">
+                <div class="wrapped-mini-box">
                   <div style="font-size:11px;opacity:0.75;">Gesamtzeit</div>
-                  <div style="font-size:20px;font-weight:800;">${fmtNumDE(s.totalMin / 60, 1)} h</div>
+                  <div class="tabular" style="font-size:20px;font-weight:850;margin-top:2px;">${fmtNumDE(s.totalMin / 60, 1)} h</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:12px;">
-                  <div style="font-size:11px;opacity:0.75;">Ø Laufen / Rad</div>
-                  <div style="font-size:15px;font-weight:800;">${s.runPace || "–"} · ${s.bikeSpeed || "–"}</div>
+                <div class="wrapped-mini-box">
+                  <div style="font-size:11px;opacity:0.75;">Pace / Tempo</div>
+                  <div class="tabular" style="font-size:13.5px;font-weight:800;margin-top:4px;line-height:1.3;">
+                    ${s.runPace ? `Lauf: ${s.runPace}` : "Lauf: –"}<br/>${s.bikeSpeed ? `Rad: ${s.bikeSpeed}` : "Rad: –"}
+                  </div>
                 </div>
               </div>
-              ${s.longest ? `<div style="margin-top:14px;font-size:14px;opacity:0.9;">Längste Einheit: <strong>${fmtNumDE(s.longest.distanceKm, 1)} km</strong> (${escapeHtml(getSport(s.longest.sportId).name)}, ${formatDateDE(s.longest.timestamp)})</div>` : ""}
+              ${s.longest ? `<div style="margin-top:14px;font-size:13.5px;opacity:0.9;">Längste Einheit: <strong>${fmtNumDE(s.longest.distanceKm, 1)} km</strong> (${escapeHtml(getSport(s.longest.sportId).name)}, ${formatDateDE(s.longest.timestamp)})</div>` : ""}
             </div>
-            <div style="font-size:13px;opacity:0.7;">Ausdauer &amp; Konstanz zählen.</div>
+            <div style="font-size:13px;opacity:0.72;">Ausdauer &amp; Konstanz zählen.</div>
           `;
         } else if (sl === 3) {
           const maxW = Math.max(1, ...s.weekdays);
@@ -2351,23 +2861,23 @@
           slideBody = `
             <div>
               <div class="wrapped-kicker">SportLog Wrapped · Poster</div>
-              <div style="font-size:22px;font-weight:900;margin-bottom:12px;">${escapeHtml(range.title)}</div>
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
-                <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:12px;">
-                  <div style="font-size:11px;opacity:0.7;">Einheiten</div>
-                  <div style="font-size:24px;font-weight:900;color:#B4F838;">${s.total}</div>
+              <div style="font-size:21px;font-weight:900;letter-spacing:-0.02em;margin-bottom:12px;">${escapeHtml(range.title)}</div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px;">
+                <div class="wrapped-mini-box" style="padding:10px 8px;text-align:center;">
+                  <div style="font-size:10.5px;opacity:0.72;">Einheiten</div>
+                  <div class="tabular" style="font-size:22px;font-weight:900;color:#C0FF38;">${s.total}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:12px;">
-                  <div style="font-size:11px;opacity:0.7;">Kilometer</div>
-                  <div style="font-size:22px;font-weight:900;">${fmtNumDE(s.totalKm, 0)}</div>
+                <div class="wrapped-mini-box" style="padding:10px 8px;text-align:center;">
+                  <div style="font-size:10.5px;opacity:0.72;">km</div>
+                  <div class="tabular" style="font-size:20px;font-weight:900;">${fmtNumDE(s.totalKm, 0)}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:12px;">
-                  <div style="font-size:11px;opacity:0.7;">Stunden</div>
-                  <div style="font-size:22px;font-weight:900;">${fmtNumDE(s.totalMin / 60, 1)}</div>
+                <div class="wrapped-mini-box" style="padding:10px 8px;text-align:center;">
+                  <div style="font-size:10.5px;opacity:0.72;">Std.</div>
+                  <div class="tabular" style="font-size:20px;font-weight:900;">${fmtNumDE(s.totalMin / 60, 1)}</div>
                 </div>
               </div>
-              <div style="font-size:13px;line-height:1.7;">
-                ${s.ranking.slice(0, 5).map((r, i) => `<div><strong>${i + 1}.</strong> ${escapeHtml(r.sport.name)} — ${r.count}× (${r.pct}%)</div>`).join("")}
+              <div style="font-size:13.5px;line-height:1.75;">
+                ${s.ranking.length ? s.ranking.slice(0, 5).map((r, i) => `<div><strong>${i + 1}.</strong> ${escapeHtml(r.sport.name)} — ${r.count}× (${r.pct}%)</div>`).join("") : `<div style="opacity:0.75;">Noch keine Einheiten in diesem Zeitraum.</div>`}
               </div>
             </div>
             <div>
@@ -2377,19 +2887,19 @@
         }
 
         main.innerHTML = `
-          <div class="card" style="margin-bottom:16px;">
-            <div class="period-bar" style="margin-bottom:${state.wrappedMode === "custom" ? "12px" : "0"};">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="period-toolbar" style="margin-bottom:${state.wrappedMode === "custom" ? "10px" : "0"};">
               <div class="segmented">
                 <button class="seg-btn ${state.wrappedMode === "week" ? "active" : ""}" data-wmode="week">Woche</button>
                 <button class="seg-btn ${state.wrappedMode === "month" ? "active" : ""}" data-wmode="month">Monat</button>
                 <button class="seg-btn ${state.wrappedMode === "year" ? "active" : ""}" data-wmode="year">Jahr</button>
-                <button class="seg-btn ${state.wrappedMode === "custom" ? "active" : ""}" data-wmode="custom">Eigener Zeitraum</button>
+                <button class="seg-btn ${state.wrappedMode === "custom" ? "active" : ""}" data-wmode="custom">Zeitraum</button>
               </div>
               ${state.wrappedMode !== "custom" ? `
                 <div class="period-nav">
-                  <button class="icon-btn" id="wPrev">‹</button>
+                  <button class="icon-btn" id="wPrev" aria-label="Zurück">‹</button>
                   <div class="period-label">${escapeHtml(range.title)}</div>
-                  <button class="icon-btn" id="wNext">›</button>
+                  <button class="icon-btn" id="wNext" aria-label="Vor">›</button>
                 </div>
               ` : ""}
               <div class="segmented">
@@ -2398,22 +2908,25 @@
               </div>
             </div>
             ${state.wrappedMode === "custom" ? `
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
-                <div class="field" style="margin:0;flex:1;min-width:140px;">
-                  <label>Von</label>
-                  <input class="input" type="date" id="wcFrom" value="${state.wrappedCustomFrom}" />
+              <div class="wrapped-custom-row">
+                <div class="form-row">
+                  <div class="field" style="margin:0;">
+                    <label>Von</label>
+                    <input class="input" type="date" id="wcFrom" value="${state.wrappedCustomFrom}" />
+                  </div>
+                  <div class="field" style="margin:0;">
+                    <label>Bis</label>
+                    <input class="input" type="date" id="wcTo" value="${state.wrappedCustomTo}" />
+                  </div>
                 </div>
-                <div class="field" style="margin:0;flex:1;min-width:140px;">
-                  <label>Bis</label>
-                  <input class="input" type="date" id="wcTo" value="${state.wrappedCustomTo}" />
-                </div>
-                <button class="btn btn-primary" id="wcApply">Wrapped generieren</button>
+                <button class="btn btn-primary btn-block" id="wcApply">Generieren</button>
               </div>
             ` : ""}
           </div>
 
           ${state.wrappedDisplay === "story" ? `
             <div class="wrapped-stage wrapped-slide-${sl}" id="wrappedStage">
+              <div class="story-glow" aria-hidden="true"></div>
               <div class="story-progress">
                 ${[0, 1, 2, 3, 4].map((i) => `
                   <div class="progress-track"><div class="progress-fill ${i <= sl ? "done" : ""}"></div></div>
@@ -2429,8 +2942,8 @@
           ` : `
             <div class="card">
               <div class="section-title">
-                <span>Gesamt-Übersicht · ${escapeHtml(range.title)}</span>
-                <button class="btn btn-primary btn-sm" id="copyWrappedBtnOverview">Als Text kopieren</button>
+                <span>${escapeHtml(range.title)}</span>
+                <button class="btn btn-primary btn-sm" id="copyWrappedBtnOverview">Kopieren</button>
               </div>
               <div class="kpi-row cols-4">
                 <div class="card-sm"><div class="kpi-label">Einheiten</div><div class="kpi-value">${s.total}</div></div>
@@ -2439,18 +2952,23 @@
                 <div class="card-sm"><div class="kpi-label">Zeit</div><div class="kpi-value">${fmtNumDE(s.totalMin / 60, 1)} h</div></div>
               </div>
               <div class="workout-list">
-                ${s.ranking.map((r, i) => `
+                ${s.ranking.length ? s.ranking.map((r, i) => `
                   <div class="workout-item">
                     <div class="workout-left" data-open-sport="${r.sport.id}">
                       <div class="sport-icon-wrap" style="--sport-color:${r.sport.color}">${ICONS[r.sport.icon] || ICONS.star}</div>
-                      <div>
+                      <div class="workout-info">
                         <div class="workout-title">#${i + 1} ${escapeHtml(r.sport.name)}</div>
                         <div class="workout-sub">${r.pct}% Anteil</div>
                       </div>
                     </div>
-                    <div style="font-weight:900;font-size:18px;">${r.count}×</div>
+                    <div class="tabular" style="font-weight:900;font-size:18px;flex-shrink:0;">${r.count}×</div>
                   </div>
-                `).join("")}
+                `).join("") : `
+                  <div class="empty-state">
+                    <div class="empty-state-title">Noch nichts zum Zusammenfassen</div>
+                    <div class="small">Sobald Einheiten in diesem Zeitraum liegen, erscheint hier dein Ranking.</div>
+                  </div>
+                `}
               </div>
             </div>
           `}
