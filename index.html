@@ -8,13 +8,13 @@
   <meta name="apple-mobile-web-app-title" content="SportLog" />
   <meta name="theme-color" content="#07090E" />
   <title>SportLog – Minimalistisches Sport-Tracking</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0E14'/%3E%3Cpath d='M22 62 L38 40 L52 54 L76 26' fill='none' stroke='%23B4F838' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='76' cy='26' r='6' fill='%23B4F838'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B0E14'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='%23131822' stroke='%23232C3D' stroke-width='3'/%3E%3Cpath d='M40 112 L68 72 L94 98 L138 48' fill='none' stroke='%23B4F838' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='138' cy='48' r='10' fill='%23B4F838'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0E14'/%3E%3Cpath d='M22 62 L38 40 L52 54 L76 26' fill='none' stroke='%23C0FF38' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='76' cy='26' r='6' fill='%23C0FF38'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B0E14'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='%23131822' stroke='%23232C3D' stroke-width='3'/%3E%3Cpath d='M40 112 L68 72 L94 98 L138 48' fill='none' stroke='%23C0FF38' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='138' cy='48' r='10' fill='%23C0FF38'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #07090E;
       --surface: #111622;
-      --surface-glass: rgba(17, 22, 34, 0.78);
+      --surface-glass: rgba(17, 22, 34, 0.80);
       --surface-2: #171E2E;
       --surface-hover: #1E273B;
       --input-bg: #0C1018;
@@ -36,29 +36,38 @@
       --radius-sm: 15px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      /* Gleicher Seitenabstand links und rechts (auch im Querformat mit Notch) */
+      --safe-h: max(var(--safe-left), var(--safe-right));
+      --chevron-color: %2398A4BC;
     }
 
     html[data-theme="light"] {
       --bg: #F1F4F9;
       --surface: #FFFFFF;
       --surface-glass: rgba(255, 255, 255, 0.84);
-      --surface-2: #F3F6FB;
-      --surface-hover: #E9EEF6;
+      --surface-2: #EEF2F8;
+      --surface-hover: #E3E9F3;
       --input-bg: #F6F8FC;
       --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.15);
+      --border-strong: rgba(15, 23, 42, 0.16);
       --text: #0F172A;
       --text-muted: #526079;
       --text-dim: #7C8AA3;
-      --accent: #65A30D;
-      --accent-dark: #4D7C0F;
-      --accent-text: #FFFFFF;
-      --accent-glow: rgba(101, 163, 13, 0.2);
-      --shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
-      --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+      --accent: #7CC800;
+      --accent-dark: #69AB00;
+      --accent-text: #0A1200;
+      --accent-glow: rgba(124, 200, 0, 0.24);
+      --danger: #E11D48;
+      --warning: #D97706;
+      --ok: #059669;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+      --shadow-sm: 0 8px 20px rgba(15, 23, 42, 0.07);
+      --chevron-color: %23526079;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -66,6 +75,8 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -73,10 +84,11 @@
       line-height: 1.45;
       min-height: 100vh;
       overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Ambient Mesh Background (pure radial gradients for smooth 60fps on iPhone) */
+    /* Ambient Mesh Background (nur radiale Verläufe für flüssige 60fps auf dem iPhone) */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -100,7 +112,7 @@
       touch-action: manipulation;
     }
 
-    /* Prevent iOS auto-zoom on input focus */
+    /* Verhindert iOS Safari Auto-Zoom beim Fokus auf Eingabefelder */
     input, select, textarea {
       font-size: 16px !important;
     }
@@ -109,27 +121,56 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .small {
+      font-size: 12.5px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    /* Symmetrische Haupt-Container */
     .app-shell {
       position: relative;
       z-index: 1;
+      width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: calc(10px + var(--safe-top)) 14px calc(106px + var(--safe-bottom));
+      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-h)) calc(106px + var(--safe-bottom));
     }
     @media (min-width: 820px) {
       .app-shell {
-        padding: 20px 24px 52px;
+        padding: 20px calc(24px + var(--safe-h)) 52px;
       }
     }
 
-    /* Header */
+    #appMain {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    /* Header (symmetrisches Padding) */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       margin-bottom: 16px;
-      padding: 9px 11px 9px 12px;
+      padding: 10px 12px;
       background: var(--surface-glass);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -186,7 +227,7 @@
       .brand-sub { display: block; }
     }
 
-    /* Desktop Nav */
+    /* Desktop Navigation */
     .desktop-nav {
       display: none;
       align-items: center;
@@ -278,20 +319,22 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
+      font-size: 18px;
+      line-height: 1;
       transition: all 0.15s ease;
     }
     .icon-btn:hover { border-color: var(--border-strong); background: var(--surface-hover); }
     .icon-btn:active { transform: scale(0.93); }
 
-    /* Floating Pill Mobile Bottom Navigation (iOS Dock Style) */
+    /* Schwebendes iOS-Dock unten (exakt zentriert und symmetrisch) */
     .bottom-nav {
       position: fixed;
-      left: 14px;
-      right: 14px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
       bottom: calc(10px + var(--safe-bottom));
       z-index: 50;
-      max-width: 440px;
-      margin: 0 auto;
+      width: min(440px, calc(100% - 28px - (var(--safe-h) * 2)));
       background: var(--surface-glass);
       backdrop-filter: blur(26px) saturate(180%);
       -webkit-backdrop-filter: blur(26px) saturate(180%);
@@ -299,7 +342,7 @@
       border-radius: 26px;
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       padding: 6px;
     }
@@ -315,6 +358,7 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
+      min-width: 0;
       min-height: 50px;
       padding: 7px 4px;
       border-radius: 20px;
@@ -322,6 +366,9 @@
       font-weight: 700;
       letter-spacing: -0.01em;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tab-btn:active { transform: scale(0.93); }
@@ -333,6 +380,9 @@
 
     /* Cards & Layout */
     .card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--surface-glass);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -354,30 +404,36 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
+      width: 100%;
+      min-width: 0;
     }
     @media (min-width: 860px) {
       .grid-2 {
-        grid-template-columns: 1.28fr 0.72fr;
+        grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
         gap: 16px;
       }
     }
 
     .stat-pair {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
+      width: 100%;
+      min-width: 0;
       margin-bottom: 14px;
     }
     @media (min-width: 480px) {
-      .stat-pair { grid-template-columns: 1fr 1fr; }
+      .stat-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .kpi-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+      width: 100%;
+      min-width: 0;
       margin-bottom: 14px;
     }
     .kpi-row.cols-3 {
@@ -406,7 +462,7 @@
       border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
     }
     .kpi-row.cols-3 .kpi {
-      padding: 11px 10px;
+      padding: 11px 8px;
       text-align: center;
     }
     @media (min-width: 640px) {
@@ -430,24 +486,23 @@
       letter-spacing: -0.03em;
       line-height: 1.15;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .kpi-row.cols-3 .kpi-value {
-      font-size: 18px;
-      white-space: nowrap;
-    }
-    @media (min-width: 640px) {
-      .kpi-row.cols-3 .kpi-value { font-size: 22px; }
+      font-size: clamp(14.5px, 4.2vw, 22px);
     }
     .kpi-unit {
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 650;
       color: var(--text-muted);
-      margin-left: 2px;
+      margin-left: 5px;
     }
     .kpi-sub {
       font-size: 11.5px;
-      color: var(--text-dim);
-      margin-top: 3px;
+      color: var(--text-muted);
+      margin-top: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -463,6 +518,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
+      min-width: 0;
     }
 
     /* Buttons */
@@ -507,7 +563,7 @@
     }
     .btn-block { width: 100%; min-height: 46px; padding: 12px 16px; font-size: 15px; }
 
-    /* Quick Pills in Workout Modal */
+    /* Quick Pills im Workout-Modal */
     .quick-pills {
       display: flex;
       gap: 7px;
@@ -515,7 +571,8 @@
       flex-wrap: wrap;
     }
     .quick-pills .btn-sm {
-      flex: 1 1 auto;
+      flex: 1 1 0;
+      min-width: 0;
       border-radius: 999px;
     }
 
@@ -531,20 +588,25 @@
     /* Responsive Settings Buttons */
     .settings-actions-2 {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
+      width: 100%;
+      min-width: 0;
       margin-bottom: 10px;
     }
     @media (min-width: 480px) {
-      .settings-actions-2 { grid-template-columns: 1fr 1fr; }
+      .settings-actions-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .settings-actions-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 7px;
+      width: 100%;
+      min-width: 0;
       margin-bottom: 16px;
     }
     .settings-actions-3 .btn {
+      min-width: 0;
       padding: 8px 6px;
       font-size: 12.5px;
     }
@@ -554,6 +616,8 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+      width: 100%;
+      min-width: 0;
     }
     @media (min-width: 560px) {
       .sport-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -561,10 +625,11 @@
     .sport-card {
       position: relative;
       overflow: hidden;
+      width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 13px 12px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -646,17 +711,20 @@
       z-index: 1;
     }
 
-    /* Workout List Item */
+    /* Workout List */
     .workout-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      width: 100%;
+      min-width: 0;
     }
     .workout-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      width: 100%;
       padding: 11px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -748,7 +816,7 @@
       margin-bottom: 4px;
     }
 
-    /* Segmented Controls (Always crisp single-line on iPhone) */
+    /* Segmented Controls */
     .segmented {
       display: flex;
       align-items: center;
@@ -758,21 +826,25 @@
       border-radius: 13px;
       gap: 3px;
       width: 100%;
+      min-width: 0;
     }
     @media (min-width: 760px) {
       .segmented { width: auto; }
     }
     .seg-btn {
       flex: 1 1 0;
+      min-width: 0;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 8px;
+      padding: 8px 4px;
       min-height: 34px;
       border-radius: 9px;
-      font-size: 12.5px;
+      font-size: clamp(11.5px, 3.2vw, 13px);
       font-weight: 700;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       cursor: pointer;
       transition: all 0.16s ease;
     }
@@ -785,12 +857,13 @@
       box-shadow: 0 4px 12px var(--accent-glow);
     }
 
-    /* Form Controls (iOS Safari safe!) */
+    /* Form Controls (iOS Safari safe) */
     .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
       margin-bottom: 12px;
+      width: 100%;
       min-width: 0;
     }
     .field label {
@@ -798,61 +871,101 @@
       font-weight: 700;
       color: var(--text-muted);
     }
+
     .input {
+      display: block;
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      min-height: 44px;
-      padding: 10px 13px;
+      height: 44px;
+      padding: 10px 12px;
       border-radius: 13px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--input-bg);
       color: var(--text);
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input[type="text"].input,
-    input[type="password"].input,
-    input[type="date"].input,
-    input[type="time"].input,
-    select.input {
       -webkit-appearance: none;
       appearance: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    input[type="date"].input,
-    input[type="time"].input {
-      display: flex;
-      align-items: center;
-      line-height: 1.25;
-    }
-    select.input {
-      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
-      background-size: 5px 5px, 5px 5px;
-      background-repeat: no-repeat;
-      padding-right: 34px;
-    }
+    .input::placeholder { color: var(--text-dim); }
     .input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
     }
+
+    select.input {
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2398A4BC' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      background-size: 15px 15px;
+      text-overflow: ellipsis;
+    }
+    html[data-theme="light"] select.input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23526079' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    }
+
+    input[type="date"].input,
+    input[type="time"].input {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-inline-size: 0;
+      height: 44px;
+      padding: 0 12px;
+      line-height: 42px;
+      overflow: hidden;
+      text-align: left;
+    }
+    input[type="date"].input::-webkit-date-and-time-value,
+    input[type="time"].input::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+      min-height: 1.2em;
+    }
+
     .search-input {
-      border-radius: 999px;
-      padding-left: 16px;
       margin-bottom: 12px;
+      padding-left: 14px;
+      border-radius: 14px;
     }
+
+    .cfg-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 6px 0 14px;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .cfg-check input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 1px 0 0;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
     .form-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
+      width: 100%;
+      min-width: 0;
     }
     .form-row > * { min-width: 0; }
 
-    /* Responsive History & Wrapped Toolbars (Zero Overlap!) */
+    /* History & Wrapped Toolbars (keine Überlagerung auf schmalen iPhones) */
     .period-toolbar {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      width: 100%;
+      min-width: 0;
       margin-bottom: 14px;
     }
     @media (min-width: 760px) {
@@ -870,17 +983,18 @@
       justify-content: space-between;
       gap: 8px;
       width: 100%;
+      min-width: 0;
     }
     @media (min-width: 760px) {
-      .period-nav { width: auto; min-width: 245px; }
+      .period-nav { width: auto; min-width: 240px; }
     }
     .period-label {
-      font-weight: 800;
-      font-size: 14.5px;
-      letter-spacing: -0.02em;
-      text-align: center;
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -891,243 +1005,310 @@
       align-items: center;
       gap: 8px;
       width: 100%;
+      min-width: 0;
     }
-    .history-filter-row select {
-      flex: 1;
+    .history-filter-row .btn {
+      flex-shrink: 0;
+      height: 44px;
+    }
+    .history-filter-row select.input {
+      flex: 1 1 auto;
       min-width: 0;
     }
     @media (min-width: 760px) {
-      .history-filter-row {
-        width: auto;
-        min-width: 250px;
-      }
+      .history-filter-row { width: auto; }
+      .history-filter-row select.input { width: 185px; }
     }
 
-    .wrapped-custom-row {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 2px;
-    }
-    @media (min-width: 640px) {
-      .wrapped-custom-row {
-        flex-direction: row;
-        align-items: flex-end;
-      }
-      .wrapped-custom-row .form-row { flex: 1; }
-      .wrapped-custom-row .btn { width: auto; }
-    }
-
-    .sport-detail-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    /* Week & Month Calendar (Balanced on 360px–430px iPhone) */
+    /* Wochen-Leiste */
     .week-bars {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 5px;
-      padding: 6px 0 2px;
-    }
-    @media (min-width: 640px) {
-      .week-bars { gap: 8px; }
+      width: 100%;
+      min-width: 0;
     }
     .week-day {
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       padding: 9px 2px;
-      border-radius: 13px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      cursor: pointer;
       min-width: 0;
-      transition: border-color 0.14s ease, transform 0.12s ease;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
     }
     .week-day:active { transform: scale(0.94); }
+    .week-day.today { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
     .week-day.selected {
-      background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
       border-color: var(--accent);
     }
-    .week-day.today { box-shadow: inset 0 0 0 1px var(--accent); }
-    .week-day-name { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
-    .week-day-num { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .week-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 10px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .week-day-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .week-day-num {
+      font-size: 13.5px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+    .week-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      min-height: 7px;
+      max-width: 100%;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
 
+    /* Monats-Kalender */
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 4px;
-    }
-    @media (min-width: 640px) {
-      .cal-grid { gap: 6px; }
+      width: 100%;
+      min-width: 0;
     }
     .cal-head {
       text-align: center;
       font-size: 10.5px;
-      color: var(--text-muted);
       font-weight: 700;
-      padding-bottom: 4px;
+      color: var(--text-muted);
+      padding: 4px 0 6px;
     }
     .cal-cell {
-      min-height: 46px;
-      padding: 5px 3px;
-      border-radius: 10px;
-      background: var(--surface-2);
+      min-width: 0;
+      min-height: 44px;
+      padding: 5px 2px;
+      border-radius: 11px;
       border: 1px solid var(--border);
+      background: var(--surface-2);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 3px;
+      justify-content: flex-start;
+      gap: 4px;
       cursor: pointer;
-      min-width: 0;
-      transition: border-color 0.12s ease;
+      overflow: hidden;
+      transition: border-color 0.14s ease, background 0.14s ease;
     }
-    @media (min-width: 640px) {
-      .cal-cell {
-        min-height: 54px;
-        padding: 6px;
-        align-items: flex-start;
-      }
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
     }
-    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
-    .cal-cell.today { border-color: var(--accent); }
+    .cal-cell.today { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
     .cal-cell.selected {
-      background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
       border-color: var(--accent);
     }
-    .cal-num { font-size: 11.5px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .cal-num {
+      font-size: 11.5px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
 
-    /* Bar chart (6 months) */
+    /* Sportarten-Detailleiste */
+    .sport-detail-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    /* 6-Monate Balkendiagramm */
     .bar-chart {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
+      width: 100%;
+      min-width: 0;
       align-items: end;
-      height: 120px;
+      height: 126px;
       padding-top: 14px;
     }
     .bar-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      height: 100%;
       justify-content: flex-end;
+      gap: 5px;
+      height: 100%;
+      min-width: 0;
+    }
+    .bar-val {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      min-height: 14px;
+      font-variant-numeric: tabular-nums;
     }
     .bar-fill {
       width: 100%;
-      max-width: 44px;
-      border-radius: 10px 10px 4px 4px;
+      max-width: 38px;
+      min-height: 4px;
+      border-radius: 8px;
       background: var(--sport-color, var(--accent));
-      min-height: 6px;
-      transition: height 0.3s ease;
+      transition: height 0.28s ease;
     }
-    .bar-val { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .bar-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .bar-lbl {
+      font-size: 10.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
 
-    /* Wrapped Story Slides (Cool Spotify Aesthetic) */
+    /* Wrapped Custom Zeitraum */
+    .wrapped-custom-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+      margin-top: 2px;
+    }
+    @media (min-width: 760px) {
+      .wrapped-custom-row {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+      .wrapped-custom-row .form-row { flex: 1 1 auto; }
+      .wrapped-custom-row .btn-block { width: auto; min-width: 140px; min-height: 44px; padding: 10px 18px; }
+    }
+
+    /* Wrapped Story Slides (Spotify Style) */
     .wrapped-stage {
       position: relative;
       border-radius: 26px;
       overflow: hidden;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       min-height: 430px;
-      padding: 20px 20px 22px;
-      color: #FFFFFF;
+      padding: 20px 20px 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      user-select: none;
-      touch-action: pan-y;
+      color: #F5F7FC;
       box-shadow: var(--shadow);
       border: 1px solid rgba(255, 255, 255, 0.14);
+      user-select: none;
+      cursor: pointer;
     }
     .wrapped-stage > * {
       position: relative;
       z-index: 1;
     }
+    .wrapped-slide-0 {
+      background: linear-gradient(155deg, #10240C 0%, #0A181B 48%, #071118 100%);
+    }
+    .wrapped-slide-1 {
+      background: linear-gradient(155deg, #1D1545 0%, #111834 52%, #0B1221 100%);
+    }
+    .wrapped-slide-2 {
+      background: linear-gradient(155deg, #072A33 0%, #0B1F36 52%, #091322 100%);
+    }
+    .wrapped-slide-3 {
+      background: linear-gradient(155deg, #351128 0%, #1D1332 54%, #0B1120 100%);
+    }
+    .wrapped-slide-4 {
+      background: linear-gradient(155deg, #141A24 0%, #0B0F17 65%, #16230B 100%);
+      border-color: rgba(192, 255, 56, 0.32);
+    }
     .story-glow {
       position: absolute !important;
       z-index: 0 !important;
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
+      top: -80px;
       right: -70px;
-      bottom: -70px;
-      background: radial-gradient(circle, rgba(192, 255, 56, 0.32), transparent 70%);
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(192, 255, 56, 0.28) 0%, transparent 68%);
       pointer-events: none;
     }
-    .wrapped-slide-0 { background: linear-gradient(150deg, #0E172A 0%, #1C3F19 56%, #0B2523 100%); }
-    .wrapped-slide-1 { background: linear-gradient(150deg, #170C36 0%, #4C1D95 55%, #162447 100%); }
-    .wrapped-slide-2 { background: linear-gradient(150deg, #0A2540 0%, #0E5A6F 55%, #151E32 100%); }
-    .wrapped-slide-3 { background: linear-gradient(150deg, #32180E 0%, #833219 55%, #1B1726 100%); }
-    .wrapped-slide-4 { background: linear-gradient(150deg, #090C12 0%, #1C2B10 58%, #101622 100%); border-color: rgba(192, 255, 56, 0.45); }
-
+    .wrapped-slide-1 .story-glow {
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.34) 0%, transparent 68%);
+    }
+    .wrapped-slide-2 .story-glow {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, transparent 68%);
+    }
+    .wrapped-slide-3 .story-glow {
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.32) 0%, transparent 68%);
+    }
     .story-progress {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
       margin-bottom: 18px;
     }
     .progress-track {
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.24);
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
       overflow: hidden;
     }
     .progress-fill {
-      height: 100%;
       width: 0%;
+      height: 100%;
+      border-radius: 999px;
       background: #C0FF38;
-      border-radius: 99px;
       transition: width 0.25s ease;
     }
     .progress-fill.done { width: 100%; }
-
-    .wrapped-big {
-      font-size: clamp(50px, 13vw, 86px);
-      font-weight: 900;
-      letter-spacing: -0.045em;
-      line-height: 0.98;
-      color: #C0FF38;
-      font-variant-numeric: tabular-nums;
-    }
     .wrapped-kicker {
       font-size: 11.5px;
       font-weight: 800;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.13em;
-      color: rgba(255, 255, 255, 0.72);
+      color: #C0FF38;
       margin-bottom: 10px;
+    }
+    .wrapped-big {
+      font-size: clamp(54px, 16vw, 84px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
     }
     .wrapped-rank-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(8px);
-      margin-bottom: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
+    .wrapped-rank-item:last-child { border-bottom: none; }
     .wrapped-rank-bar {
       height: 6px;
-      border-radius: 99px;
-      background: #C0FF38;
+      border-radius: 999px;
       margin-top: 6px;
+      min-width: 10px;
     }
     .wrapped-stat-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-top: 18px;
     }
@@ -1143,10 +1324,13 @@
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: 8px;
+      width: 100%;
+      min-width: 0;
       margin-top: 14px;
     }
     .wrapped-controls .btn {
-      padding: 9px 10px;
+      min-width: 0;
+      padding: 9px 8px;
       font-size: 13.5px;
     }
 
@@ -1161,7 +1345,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 10px;
+      padding: 10px calc(10px + var(--safe-h)) calc(10px + var(--safe-bottom));
     }
     @media (min-width: 640px) {
       .modal-backdrop { align-items: center; padding: 20px; }
@@ -1171,22 +1355,20 @@
       max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 26px;
-      padding: 10px 18px calc(20px + var(--safe-bottom));
       box-shadow: var(--shadow);
-    }
-    @media (min-width: 640px) {
-      .modal { padding: 18px 20px 22px; border-radius: 24px; }
+      padding-bottom: 4px;
     }
     .modal-grabber {
-      width: 38px;
+      width: 40px;
       height: 4px;
-      border-radius: 99px;
+      border-radius: 999px;
       background: var(--border-strong);
-      margin: 0 auto 12px;
+      margin: 10px auto 2px;
     }
     @media (min-width: 640px) {
       .modal-grabber { display: none; }
@@ -1196,190 +1378,189 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      padding: 12px 18px 10px;
+      border-bottom: 1px solid var(--border);
     }
     .modal-title {
-      font-size: 18px;
-      font-weight: 850;
-      letter-spacing: -0.02em;
       display: flex;
       align-items: center;
       gap: 9px;
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: -0.02em;
       min-width: 0;
     }
-
-    .cfg-check {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 12px 0 14px;
-      cursor: pointer;
-      font-size: 13.5px;
-      min-height: 36px;
-    }
-    .cfg-check input {
-      width: 19px;
-      height: 19px;
-      accent-color: var(--accent);
-      flex-shrink: 0;
-      cursor: pointer;
+    .modal-body {
+      padding: 16px 18px 18px;
+      min-width: 0;
     }
 
     /* Toast */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(86px + var(--safe-bottom));
-      transform: translateX(-50%);
-      z-index: 150;
-      background: var(--accent);
-      color: var(--accent-text);
-      padding: 10px 18px;
+      bottom: calc(84px + var(--safe-bottom));
+      transform: translate(-50%, 16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
       border-radius: 999px;
-      font-weight: 800;
       font-size: 13px;
-      box-shadow: 0 10px 28px var(--accent-glow);
+      font-weight: 750;
+      box-shadow: var(--shadow);
       opacity: 0;
       pointer-events: none;
+      z-index: 150;
       white-space: nowrap;
-      max-width: calc(100vw - 32px);
+      max-width: calc(100% - 32px - (var(--safe-h) * 2));
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(-4px);
+      transform: translate(-50%, 0);
     }
     @media (min-width: 820px) {
-      .toast { bottom: 28px; }
+      .toast { bottom: 26px; }
     }
-
-    .hidden { display: none !important; }
-    .muted { color: var(--text-muted); }
-    .small { font-size: 12px; }
   </style>
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
+
   <div class="app-shell">
-    <!-- Top Navigation -->
+    <!-- Kopfzeile mit Logo, Desktop-Navigation, Sync-Badge und Einstellungen -->
     <header class="topbar">
-      <div class="brand" id="brandHome" title="Zur Startseite">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Zur Startseite">
         <div class="brand-logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0FF38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="3 17 9 11 13 15 21 7"></polyline>
-            <circle cx="21" cy="7" r="2" fill="#C0FF38"></circle>
+          <svg width="20" height="20" viewBox="0 0 100 100" fill="none">
+            <path d="M18 66 L38 40 L54 56 L82 24" stroke="#C0FF38" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="82" cy="24" r="7" fill="#C0FF38" />
           </svg>
         </div>
         <div class="brand-text">
           <div class="brand-title">SportLog</div>
-          <div class="brand-sub">Lokal &amp; Gist-Sync</div>
+          <div class="brand-sub">Einfach tracken</div>
         </div>
       </div>
 
       <nav class="desktop-nav" aria-label="Hauptnavigation">
-        <button class="nav-btn active" data-view="log">Loggen</button>
-        <button class="nav-btn" data-view="history">Verlauf</button>
-        <button class="nav-btn" data-view="sports">Sportarten</button>
-        <button class="nav-btn" data-view="wrapped">Wrapped</button>
+        <button type="button" class="nav-btn active" data-view="log">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          Loggen
+        </button>
+        <button type="button" class="nav-btn" data-view="history">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Verlauf
+        </button>
+        <button type="button" class="nav-btn" data-view="sports">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/><path d="M6 8v8M18 8v8M3 10v4M21 10v4"/></svg>
+          Sportarten
+        </button>
+        <button type="button" class="nav-btn" data-view="wrapped">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.4L20 10l-4.5 3.6L16.9 20 12 16.9 7.1 20l1.4-6.4L4 10l5.8-1.6Z"/></svg>
+          Wrapped
+        </button>
       </nav>
 
       <div class="header-actions">
-        <button class="sync-badge" id="syncBadge" title="GitHub Gist Sync-Status">
-          <span class="sync-dot"></span>
+        <button type="button" class="sync-badge" id="syncBadge" title="Status: Lokal">
+          <span class="sync-dot" aria-hidden="true"></span>
           <span id="syncText">Lokal</span>
         </button>
-        <button class="icon-btn" id="openSettingsBtn" title="Einstellungen & Sync" aria-label="Einstellungen">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.31.13.65.2 1 .2H21a2 2 0 1 1 0 4h-.09c-.66 0-1.26.39-1.51 1z"></path>
+        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Einstellungen" title="Einstellungen &amp; Sync">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
           </svg>
         </button>
       </div>
     </header>
 
-    <!-- Main View Container -->
+    <!-- Dynamischer Hauptinhalt -->
     <main id="appMain"></main>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom-Dock Navigation -->
   <nav class="bottom-nav" aria-label="Mobile Navigation">
-    <button class="tab-btn active" data-view="log">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    <button type="button" class="tab-btn active" data-view="log">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
       <span>Loggen</span>
     </button>
-    <button class="tab-btn" data-view="history">
+    <button type="button" class="tab-btn" data-view="history">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       <span>Verlauf</span>
     </button>
-    <button class="tab-btn" data-view="sports">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <button type="button" class="tab-btn" data-view="sports">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/><path d="M6 8v8M18 8v8M3 10v4M21 10v4"/></svg>
       <span>Sportarten</span>
     </button>
-    <button class="tab-btn" data-view="wrapped">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>
+    <button type="button" class="tab-btn" data-view="wrapped">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.4L20 10l-4.5 3.6L16.9 20 12 16.9 7.1 20l1.4-6.4L4 10l5.8-1.6Z"/></svg>
       <span>Wrapped</span>
     </button>
   </nav>
 
-  <!-- Modal Root -->
+  <!-- Modals & Toast -->
   <div id="modalRoot"></div>
-  <!-- Toast -->
-  <div class="toast" id="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
       "use strict";
 
+      // ---------- Konstanten ----------
       const STORAGE_KEY = "sportlog_data_v1";
       const CONFIG_KEY = "sportlog_config_v1";
       const GIST_FILENAME = "sportlog-data.json";
 
-      // ---------- Sport Definitions & Minimal SVG Icons ----------
+      // ---------- Inline SVG Icons ----------
       const ICONS = {
-        dumbbell: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>`,
-        run: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M7 20l3-6 3 2 2-5M9 9l4-1 3 3 3-1M5 12l4-3"/></svg>`,
-        bike: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 2 0 1 1 0 0 0-2 0M12 17.5V14l-3-3 4-3 2 3h2"/></svg>`,
-        ball: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10l4-3z"/></svg>`,
-        racket: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="14" cy="8" rx="5" ry="6" transform="rotate(35 14 8)"/><path d="M9.5 14.5L4 20M7 17l2 2"/></svg>`,
-        circuit: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>`,
-        outdoor: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4 10h16M7 10v4M17 10v4"/></svg>`,
-        triathlon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><circle cx="12" cy="7" r="3"/><path d="M12 10v4"/></svg>`,
-        swim: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M4 11l5-3 4 3 4-2"/></svg>`,
-        mountain: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-12 4 7 3-5 5 10H3z"/></svg>`,
-        star: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>`,
-        yoga: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M7 12l5 1 5-1M6 19c2-2 4-3 6-3s4 1 6 3"/></svg>`,
+        dumbbell: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12h11"/><path d="M6.5 7.5v9M17.5 7.5v9M3.5 9.5v5M20.5 9.5v5"/></svg>`,
+        run: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.5" cy="5.5" r="2"/><path d="M9 12l3-2.5 3 2.5 3 1"/><path d="M12 9.5L9.5 15l-3.5 2"/><path d="M11 14l4 2.5L13.5 21"/></svg>`,
+        bike: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4.5-7h5l2.5 7"/><path d="M10.5 10l2.5 7"/><path d="M14 7h2.5"/></svg>`,
+        ball: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12 7.5 16 10.5 14.5 15 9.5 15 8 10.5"/></svg>`,
+        racket: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="14.5" cy="9.5" rx="5.5" ry="6.5" transform="rotate(40 14.5 9.5)"/><path d="M9.5 14.5L4 20"/><path d="M12 7l5 5M14 12l-2-5"/></svg>`,
+        timer: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>`,
+        tree: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6 8h-3l4 6H5l4-6H6Z"/><path d="M12 17v4"/></svg>`,
+        triathlon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2"/><path d="M5 12c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0"/><path d="M5 17c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0"/></svg>`,
+        swim: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M3 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><circle cx="15" cy="7.5" r="2"/><path d="M7 11.5l4-2 3 2.5"/></svg>`,
+        mountain: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6.5-11 4.5 7 2.5-4L21 19Z"/></svg>`,
+        lotus: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c2.5 3 3.5 6.5 0 11-3.5-4.5-2.5-8 0-11Z"/><path d="M4.5 12c3.5 0 6 2 7.5 5-3.5 1-6.5-1-7.5-5Z"/><path d="M19.5 12c-3.5 0-6 2-7.5 5 3.5 1 6.5-1 7.5-5Z"/></svg>`,
+        bolt: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10"/></svg>`,
+        star: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.5 6 .8-4.3 4.2 1 6-5.3-2.9-5.3 2.9 1-6-4.3-4.2 6-.8Z"/></svg>`,
       };
 
+      // ---------- Sportarten-Katalog ----------
       const BASE_SPORTS = [
-        // Primär (8)
-        { id: "gym", name: "Gym", primary: true, hasDistance: false, unitType: "time", color: "#B4F838", icon: "dumbbell" },
+        { id: "gym", name: "Gym", primary: true, hasDistance: false, unitType: "time", color: "#C0FF38", icon: "dumbbell" },
         { id: "laufen", name: "Laufen", primary: true, hasDistance: true, unitType: "pace", color: "#38BDF8", icon: "run" },
         { id: "rennrad", name: "Rennrad", primary: true, hasDistance: true, unitType: "speed", color: "#FB923C", icon: "bike" },
-        { id: "fussball", name: "Fußball", primary: true, hasDistance: false, unitType: "time", color: "#4ADE80", icon: "ball" },
-        { id: "padel", name: "Padel", primary: true, hasDistance: false, unitType: "time", color: "#FACC15", icon: "racket" },
-        { id: "zirkeltraining", name: "Zirkeltraining", primary: true, hasDistance: false, unitType: "time", color: "#F472B6", icon: "circuit" },
-        { id: "outdoor-gym", name: "Outdoor-Gym", primary: true, hasDistance: false, unitType: "time", color: "#2DD4BF", icon: "outdoor" },
-        { id: "triathlon", name: "Triathlon", primary: true, hasDistance: true, unitType: "speed", color: "#A78BFA", icon: "triathlon" },
-        // Weitere (14)
+        { id: "fussball", name: "Fußball", primary: true, hasDistance: false, unitType: "time", color: "#34D399", icon: "ball" },
+        { id: "padel", name: "Padel", primary: true, hasDistance: false, unitType: "time", color: "#A78BFA", icon: "racket" },
+        { id: "zirkeltraining", name: "Zirkeltraining", primary: true, hasDistance: false, unitType: "time", color: "#F472B6", icon: "timer" },
+        { id: "outdoor_gym", name: "Outdoor-Gym", primary: true, hasDistance: false, unitType: "time", color: "#2DD4BF", icon: "tree" },
+        { id: "triathlon", name: "Triathlon", primary: true, hasDistance: true, unitType: "speed", color: "#FACC15", icon: "triathlon" },
+        // Weitere gängige Sportarten
         { id: "schwimmen", name: "Schwimmen", primary: false, hasDistance: true, unitType: "pace", color: "#0EA5E9", icon: "swim" },
         { id: "mountainbike", name: "Mountainbike", primary: false, hasDistance: true, unitType: "speed", color: "#F97316", icon: "bike" },
-        { id: "gravel", name: "Gravel / Rad", primary: false, hasDistance: true, unitType: "speed", color: "#EAB308", icon: "bike" },
-        { id: "wandern", name: "Wandern", primary: false, hasDistance: true, unitType: "pace", color: "#10B981", icon: "mountain" },
-        { id: "tennis", name: "Tennis", primary: false, hasDistance: false, unitType: "time", color: "#BEF264", icon: "racket" },
-        { id: "squash", name: "Squash", primary: false, hasDistance: false, unitType: "time", color: "#FB7185", icon: "racket" },
-        { id: "tischtennis", name: "Tischtennis", primary: false, hasDistance: false, unitType: "time", color: "#34D399", icon: "racket" },
-        { id: "basketball", name: "Basketball", primary: false, hasDistance: false, unitType: "time", color: "#F59E0B", icon: "ball" },
-        { id: "yoga", name: "Yoga / Mobility", primary: false, hasDistance: false, unitType: "time", color: "#C084FC", icon: "yoga" },
-        { id: "hiit", name: "HIIT", primary: false, hasDistance: false, unitType: "time", color: "#F43F5E", icon: "circuit" },
-        { id: "bouldern", name: "Bouldern", primary: false, hasDistance: false, unitType: "time", color: "#818CF8", icon: "mountain" },
-        { id: "rudern", name: "Rudern", primary: false, hasDistance: true, unitType: "pace", color: "#06B6D4", icon: "swim" },
-        { id: "spazieren", name: "Spazieren", primary: false, hasDistance: false, unitType: "time", color: "#94A3B8", icon: "run" },
-        { id: "core", name: "Core / Dehnen", primary: false, hasDistance: false, unitType: "time", color: "#22D3EE", icon: "yoga" },
+        { id: "gravel", name: "Gravel Bike", primary: false, hasDistance: true, unitType: "speed", color: "#F59E0B", icon: "bike" },
+        { id: "wandern", name: "Wandern", primary: false, hasDistance: true, unitType: "pace", color: "#84CC16", icon: "mountain" },
+        { id: "yoga", name: "Yoga", primary: false, hasDistance: false, unitType: "time", color: "#C084FC", icon: "lotus" },
+        { id: "tennis", name: "Tennis", primary: false, hasDistance: false, unitType: "time", color: "#EAB308", icon: "racket" },
+        { id: "badminton", name: "Badminton", primary: false, hasDistance: false, unitType: "time", color: "#FB7185", icon: "racket" },
+        { id: "basketball", name: "Basketball", primary: false, hasDistance: false, unitType: "time", color: "#FB923C", icon: "ball" },
+        { id: "volleyball", name: "Volleyball", primary: false, hasDistance: false, unitType: "time", color: "#38BDF8", icon: "ball" },
+        { id: "bouldern", name: "Bouldern", primary: false, hasDistance: false, unitType: "time", color: "#E879F9", icon: "mountain" },
+        { id: "crossfit", name: "CrossFit", primary: false, hasDistance: false, unitType: "time", color: "#FF5C77", icon: "bolt" },
+        { id: "rudern", name: "Rudern", primary: false, hasDistance: true, unitType: "pace", color: "#22D3EE", icon: "swim" },
+        { id: "squash", name: "Squash", primary: false, hasDistance: false, unitType: "time", color: "#94A3B8", icon: "racket" },
+        { id: "tischtennis", name: "Tischtennis", primary: false, hasDistance: false, unitType: "time", color: "#4ADE80", icon: "ball" },
+        { id: "trailrun", name: "Trailrun", primary: false, hasDistance: true, unitType: "pace", color: "#10B981", icon: "run" },
       ];
 
-      // ---------- Helpers: Date Padding (defined before state initialization to avoid TDZ error) ----------
+      // ---------- Hoisted Datums-Helfer (vor state initialisiert) ----------
       function pad2(n) {
         return String(n).padStart(2, "0");
       }
@@ -1388,37 +1569,6 @@
         return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
       }
 
-      // ---------- State ----------
-      let state = {
-        data: null,
-        config: {
-          githubToken: "",
-          gistId: "",
-          autoSync: true,
-          theme: "dark",
-        },
-        syncStatus: "local", // local | ok | syncing | error
-        syncError: "",
-        view: "log", // log | history | sports | wrapped
-        showAllSports: false,
-        sportSearch: "",
-        selectedSportId: null, // for detail view inside sports
-        historyMode: "week", // week | month
-        historySportFilter: "all",
-        historyCursor: new Date(), // reference date
-        historySelectedDay: null, // YYYY-MM-DD
-        wrappedMode: "year", // week | month | year | custom
-        wrappedCursor: new Date(),
-        wrappedYear: new Date().getFullYear(),
-        wrappedCustomFrom: toLocalDateStr(new Date(new Date().getFullYear(), 0, 1)),
-        wrappedCustomTo: toLocalDateStr(new Date()),
-        wrappedDisplay: "story", // story | overview
-        wrappedSlide: 0,
-        wrappedAutoPlay: false,
-        wrappedTimer: null,
-      };
-
-      // ---------- Helpers: Local Date / Time & Formatting ----------
       function toLocalTimeStr(d) {
         return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
       }
@@ -1439,6 +1589,37 @@
         return dt.toISOString();
       }
 
+      // ---------- App State ----------
+      const state = {
+        view: "log",
+        sportSearch: "",
+        showAllSports: false,
+        historyMode: "week",
+        historyCursor: new Date(),
+        historySelectedDay: null,
+        historySportFilter: "all",
+        selectedSportId: null,
+        wrappedMode: "month",
+        wrappedDisplay: "story",
+        wrappedCursor: new Date(),
+        wrappedYear: new Date().getFullYear(),
+        wrappedCustomFrom: toLocalDateStr(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
+        wrappedCustomTo: toLocalDateStr(new Date()),
+        wrappedSlide: 0,
+        wrappedAutoPlay: false,
+        wrappedTimer: null,
+        syncStatus: "local",
+        syncError: "",
+        data: null,
+        config: {
+          githubToken: "",
+          gistId: "",
+          autoSync: true,
+          theme: "dark",
+        },
+      };
+
+      // ---------- Weitere Formatierungs- & Rechen-Helfer ----------
       function formatShortDayMonth(d) {
         return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.`;
       }
@@ -1483,7 +1664,7 @@
         return `${mins}:${pad2(secs === 60 ? 59 : secs)} min/km`;
       }
 
-      // DIN / ISO 8601 Week (Monday = 1)
+      // DIN / ISO 8601 Kalenderwoche (Montag = 1)
       function getISOWeekInfo(date) {
         const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
         const dayNum = d.getDay() || 7;
@@ -1517,13 +1698,14 @@
 
       function showToast(msg) {
         const el = document.getElementById("toast");
+        if (!el) return;
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(el._t);
         el._t = setTimeout(() => el.classList.remove("show"), 2400);
       }
 
-      // ---------- Empty Initial State (Clean Production Build) ----------
+      // ---------- Leerer Startzustand (keine Demo-Daten) ----------
       function createEmptyData() {
         return {
           version: 1,
@@ -1535,12 +1717,14 @@
         };
       }
 
-      // ---------- Persistence & Smart Merge ----------
+      // ---------- Lokaler Speicher & Smart Merge ----------
       function loadLocal() {
         try {
           const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null");
           if (cfg) state.config = { ...state.config, ...cfg };
-        } catch {}
+        } catch {
+          // Ignoriere defekte Config und nutze Standardwerte
+        }
         applyTheme(state.config.theme);
 
         try {
@@ -1560,12 +1744,20 @@
       }
 
       function saveLocal() {
-        state.data.lastModified = new Date().toISOString();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        try {
+          state.data.lastModified = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        } catch {
+          showToast("Lokaler Speicher nicht verfügbar");
+        }
       }
 
       function saveConfig() {
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
+        try {
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
+        } catch {
+          // Ignoriere Speicherfehler in eingeschränkten Browser-Kontexten
+        }
         applyTheme(state.config.theme);
       }
 
@@ -1586,7 +1778,7 @@
           const wUpd = w.updatedAt || w.timestamp || "";
           if (delAt && delAt >= wUpd) continue;
           const prev = map.get(w.id);
-          if (!prev || (wUpd >= (prev.updatedAt || prev.timestamp || ""))) {
+          if (!prev || wUpd >= (prev.updatedAt || prev.timestamp || "")) {
             map.set(w.id, w);
           }
         }
@@ -1610,11 +1802,13 @@
         };
       }
 
+      // ---------- GitHub Gist Synchronisierung ----------
       function setSyncStatus(status, err = "") {
         state.syncStatus = status;
         state.syncError = err;
         const badge = document.getElementById("syncBadge");
         const text = document.getElementById("syncText");
+        if (!badge || !text) return;
         badge.className = "sync-badge " + (status === "local" ? "" : status);
         if (status === "local") text.textContent = "Lokal";
         if (status === "ok") text.textContent = "Sync OK";
@@ -1732,7 +1926,7 @@
         }
       }
 
-      // ---------- Data Queries ----------
+      // ---------- Datenabfragen ----------
       function sortedWorkouts() {
         return [...(state.data.workouts || [])].sort(
           (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
@@ -1761,15 +1955,14 @@
         window.scrollTo({ top: 0, behavior: "instant" });
       }
 
-      // ---------- Modals ----------
+      // ---------- Modals (ohne natives alert/confirm) ----------
       function closeModal() {
         document.getElementById("modalRoot").innerHTML = "";
         const confirmEl = document.getElementById("confirmBackdrop");
         if (confirmEl) confirmEl.remove();
       }
 
-      // Custom confirmation dialog (replaces native confirm() for iframe/sandbox compatibility)
-      function openConfirmModal(message, onConfirm) {
+      function openConfirmModal(message, onConfirm, confirmLabel = "Löschen") {
         const prev = document.getElementById("confirmBackdrop");
         if (prev) prev.remove();
         const backdrop = document.createElement("div");
@@ -1787,7 +1980,7 @@
               <p style="margin:0 0 18px;">${escapeHtml(message)}</p>
               <div class="form-row">
                 <button type="button" class="btn btn-block" data-confirm-cancel>Abbrechen</button>
-                <button type="button" class="btn btn-danger btn-block" data-confirm-ok>Löschen</button>
+                <button type="button" class="btn btn-danger btn-block" data-confirm-ok>${escapeHtml(confirmLabel)}</button>
               </div>
             </div>
           </div>
@@ -1814,7 +2007,7 @@
               <div class="modal-grabber" aria-hidden="true"></div>
               <div class="modal-header">
                 <div class="modal-title">${titleHtml}</div>
-                <button class="icon-btn" id="closeModalBtn" aria-label="Schließen">✕</button>
+                <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Schließen">✕</button>
               </div>
               <div class="modal-body">${bodyHtml}</div>
             </div>
@@ -1826,6 +2019,7 @@
         });
       }
 
+      // ---------- Training Loggen / Bearbeiten Modal ----------
       function openWorkoutModal({ sportId, workout = null }) {
         const isEdit = !!workout;
         const activeSportId = workout ? workout.sportId : sportId;
@@ -1843,7 +2037,7 @@
           <form id="workoutForm">
             ${isEdit ? `
               <div class="field">
-                <label>Sportart</label>
+                <label for="wfSport">Sportart</label>
                 <select class="input" id="wfSport">
                   ${allSports.map((s) => `<option value="${s.id}" ${s.id === activeSportId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
                 </select>
@@ -1852,11 +2046,11 @@
 
             <div class="form-row">
               <div class="field">
-                <label>Datum</label>
+                <label for="wfDate">Datum</label>
                 <input class="input" type="date" id="wfDate" value="${dateVal}" required />
               </div>
               <div class="field">
-                <label>Uhrzeit</label>
+                <label for="wfTime">Uhrzeit</label>
                 <input class="input" type="time" id="wfTime" value="${timeVal}" required />
               </div>
             </div>
@@ -1870,7 +2064,7 @@
             <div id="wfDynamicFields"></div>
 
             <div class="field">
-              <label>Kurze Notiz (optional)</label>
+              <label for="wfNote">Kurze Notiz (optional)</label>
               <input class="input" type="text" id="wfNote" placeholder="z.B. Rheinrunde, Beine, gutes Match…" value="${escapeHtml(workout?.note || "")}" />
             </div>
 
@@ -1900,11 +2094,11 @@
             container.innerHTML = `
               <div class="form-row">
                 <div class="field">
-                  <label>Distanz (km, optional)</label>
+                  <label for="wfDist">Distanz (km, optional)</label>
                   <input class="input" type="text" inputmode="decimal" id="wfDist" placeholder="z.B. 10,5" value="${escapeHtml(distVal)}" />
                 </div>
                 <div class="field">
-                  <label>Dauer (min, optional)</label>
+                  <label for="wfDur">Dauer (min, optional)</label>
                   <input class="input" type="text" inputmode="decimal" id="wfDur" placeholder="z.B. 52" value="${escapeHtml(durVal)}" />
                 </div>
               </div>
@@ -1924,7 +2118,7 @@
           } else {
             container.innerHTML = `
               <div class="field">
-                <label>Dauer (min, optional)</label>
+                <label for="wfDur">Dauer (min, optional)</label>
                 <input class="input" type="text" inputmode="decimal" id="wfDur" placeholder="z.B. 60" value="${escapeHtml(durVal)}" />
               </div>
             `;
@@ -2013,22 +2207,23 @@
         afterDataChange();
       }
 
+      // ---------- Eigene Sportart Modal ----------
       function openCustomSportModal() {
         openModal("Eigene Sportart hinzufügen", `
           <form id="customSportForm">
             <div class="field">
-              <label>Name der Sportart</label>
+              <label for="csName">Name der Sportart</label>
               <input class="input" id="csName" placeholder="z.B. Boxen, Skifahren…" required />
             </div>
             <div class="form-row">
               <div class="field">
-                <label>Farbe</label>
-                <input class="input" type="color" id="csColor" value="#B4F838" style="height:44px;padding:4px;" />
+                <label for="csColor">Farbe</label>
+                <input class="input" type="color" id="csColor" value="#C0FF38" style="height:44px;padding:4px;" />
               </div>
               <div class="field">
-                <label>Distanz tracken?</label>
+                <label for="csDist">Distanz tracken?</label>
                 <select class="input" id="csDist">
-                  <option value="0">Nein (nur Zeit/Häufigkeit)</option>
+                  <option value="0">Nein (nur Zeit/Anzahl)</option>
                   <option value="pace">Ja (km + Pace min/km)</option>
                   <option value="speed">Ja (km + Tempo km/h)</option>
                 </select>
@@ -2059,13 +2254,14 @@
         });
       }
 
+      // ---------- Einstellungen & Sync Modal ----------
       function openSettingsModal() {
         const cfg = state.config;
         openModal("Einstellungen &amp; GitHub Gist Sync", `
           <div class="card-sm" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
             <div style="min-width:0;">
               <div style="font-weight:700;">Erscheinungsbild</div>
-              <div class="small muted">Dunkles Matte-Design oder Light Mode</div>
+              <div class="small muted">Dunkles Obsidian-Design oder Light Mode</div>
             </div>
             <button type="button" class="btn btn-sm" id="toggleThemeBtn">
               ${cfg.theme === "light" ? "Dark Mode" : "Light Mode"}
@@ -2073,11 +2269,11 @@
           </div>
 
           <div class="field">
-            <label>GitHub Personal Access Token (nur Scope <code>gist</code> nötig)</label>
+            <label for="cfgToken">GitHub Personal Access Token (nur Scope <code>gist</code> nötig)</label>
             <input class="input" type="password" id="cfgToken" placeholder="ghp_..." value="${escapeHtml(cfg.githubToken)}" />
           </div>
           <div class="field">
-            <label>Gist ID</label>
+            <label for="cfgGistId">Gist ID</label>
             <input class="input" type="text" id="cfgGistId" placeholder="z.B. a1b2c3d4e5f6..." value="${escapeHtml(cfg.gistId)}" />
           </div>
 
@@ -2097,13 +2293,14 @@
           </div>
 
           <div class="card-sm" style="margin-bottom:12px;">
-            <div style="font-weight:700;margin-bottom:8px;">Lokales Backup (JSON)</div>
+            <div style="font-weight:700;margin-bottom:8px;">Lokales Backup &amp; Reset</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm" id="btnExport">Export (.json)</button>
               <label class="btn btn-sm" style="margin:0;cursor:pointer;">
                 Import (.json)
                 <input type="file" accept="application/json" id="fileImport" style="display:none;" />
               </label>
+              <button type="button" class="btn btn-sm btn-danger" id="btnResetLocal">Lokale Daten zurücksetzen</button>
             </div>
           </div>
 
@@ -2178,9 +2375,23 @@
           };
           reader.readAsText(file);
         });
+
+        document.getElementById("btnResetLocal").addEventListener("click", () => {
+          openConfirmModal(
+            "Alle lokal gespeicherten Einheiten und eigenen Sportarten auf diesem Gerät löschen? (Dein Gist bleibt unverändert.)",
+            () => {
+              state.data = createEmptyData();
+              saveLocal();
+              render();
+              closeModal();
+              showToast("Lokale Daten zurückgesetzt");
+            },
+            "Zurücksetzen"
+          );
+        });
       }
 
-      // ---------- Reusable Workout Row ----------
+      // ---------- Wiederverwendbare Trainings-Zeile ----------
       function renderWorkoutItem(w) {
         const sp = getSport(w.sportId);
         const dt = new Date(w.timestamp);
@@ -2205,10 +2416,10 @@
               </div>
             </div>
             <div class="workout-actions">
-              <button class="icon-btn" data-edit-id="${w.id}" title="Bearbeiten" aria-label="Bearbeiten">
+              <button type="button" class="icon-btn" data-edit-id="${w.id}" title="Bearbeiten" aria-label="Bearbeiten">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
-              <button class="icon-btn" style="color:var(--danger);" data-del-id="${w.id}" title="Löschen" aria-label="Löschen">
+              <button type="button" class="icon-btn" style="color:var(--danger);" data-del-id="${w.id}" title="Löschen" aria-label="Löschen">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
               </button>
             </div>
@@ -2263,7 +2474,7 @@
             <section class="card">
               <div class="section-title">
                 <span>Training loggen</span>
-                <button class="btn btn-sm" id="toggleAllSportsBtn">
+                <button type="button" class="btn btn-sm" id="toggleAllSportsBtn">
                   ${state.showAllSports ? "Weniger" : "+ Weitere"}
                 </button>
               </div>
@@ -2272,17 +2483,17 @@
                 ${visibleSports.map((s) => {
                   const yc = yearCounts[s.id] || 0;
                   return `
-                  <button class="sport-card" style="--sport-color:${s.color}" data-log-sport="${s.id}">
-                    <div class="sport-card-top">
-                      <div class="sport-icon-wrap" style="--sport-color:${s.color}">
-                        ${ICONS[s.icon] || ICONS.star}
+                    <button type="button" class="sport-card" style="--sport-color:${s.color}" data-log-sport="${s.id}">
+                      <div class="sport-card-top">
+                        <div class="sport-icon-wrap" style="--sport-color:${s.color}">
+                          ${ICONS[s.icon] || ICONS.star}
+                        </div>
+                        <span class="sport-plus" aria-hidden="true">+</span>
                       </div>
-                      <span class="sport-plus" aria-hidden="true">+</span>
-                    </div>
-                    <div class="sport-name">${escapeHtml(s.name)}</div>
-                    <div class="sport-meta">${yc > 0 ? `${yc}× in ${curYear}` : (s.hasDistance ? "Distanz &amp; Dauer" : "Quick-Log")}</div>
-                  </button>
-                `;
+                      <div class="sport-name">${escapeHtml(s.name)}</div>
+                      <div class="sport-meta">${yc > 0 ? `${yc}× in ${curYear}` : (s.hasDistance ? "Distanz &amp; Dauer" : "Quick-Log")}</div>
+                    </button>
+                  `;
                 }).join("")}
               </div>
             </section>
@@ -2290,13 +2501,13 @@
             <section class="card">
               <div class="section-title">
                 <span>Zuletzt geloggt</span>
-                <button class="btn btn-sm" id="goHistoryBtn">Alle</button>
+                <button type="button" class="btn btn-sm" id="goHistoryBtn">Alle</button>
               </div>
               <div class="workout-list">
                 ${recent.length ? recent.map(renderWorkoutItem).join("") : `
                   <div class="empty-state">
                     <div class="empty-state-title">Noch keine Einheiten</div>
-                    <div class="small">Tippe links oder oben auf eine Sportart, um loszulegen.</div>
+                    <div class="small">Tippe auf eine Sportart, um dein erstes Training zu loggen.</div>
                   </div>
                 `}
               </div>
@@ -2315,7 +2526,7 @@
           const inp = document.getElementById("sportSearchInput");
           if (inp) {
             inp.focus();
-            inp.setSelectionRange(pos, pos);
+            if (typeof pos === "number") inp.setSelectionRange(pos, pos);
           }
         });
         document.getElementById("goHistoryBtn").addEventListener("click", () => switchView("history"));
@@ -2325,7 +2536,7 @@
         bindWorkoutRowEvents(main);
       }
 
-      // ---------- View 2: Verlauf (History) ----------
+      // ---------- View 2: Verlauf (Woche / Monat) ----------
       function renderHistoryView(main) {
         const mode = state.historyMode;
         const filter = state.historySportFilter;
@@ -2364,7 +2575,7 @@
           label = formatMonthYear(mStart);
           list = workoutsInRange(mStart, mEnd, filter);
 
-          const firstWeekday = (mStart.getDay() || 7) - 1; // Mo=0
+          const firstWeekday = (mStart.getDay() || 7) - 1;
           const daysInMonth = mEnd.getDate();
           const heads = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((h) => `<div class="cal-head">${h}</div>`).join("");
           let cells = "";
@@ -2395,17 +2606,17 @@
           <div class="card" style="margin-bottom:14px;">
             <div class="period-toolbar">
               <div class="segmented">
-                <button class="seg-btn ${mode === "week" ? "active" : ""}" data-hmode="week">Woche</button>
-                <button class="seg-btn ${mode === "month" ? "active" : ""}" data-hmode="month">Monat</button>
+                <button type="button" class="seg-btn ${mode === "week" ? "active" : ""}" data-hmode="week">Woche</button>
+                <button type="button" class="seg-btn ${mode === "month" ? "active" : ""}" data-hmode="month">Monat</button>
               </div>
               <div class="period-nav">
-                <button class="icon-btn" id="hPrev" aria-label="Zurück">‹</button>
+                <button type="button" class="icon-btn" id="hPrev" aria-label="Zurück">‹</button>
                 <div class="period-label">${label}</div>
-                <button class="icon-btn" id="hNext" aria-label="Vor">›</button>
+                <button type="button" class="icon-btn" id="hNext" aria-label="Vor">›</button>
               </div>
               <div class="history-filter-row">
-                <button class="btn btn-sm" id="hToday">Heute</button>
-                <select class="input" id="hSportFilter">
+                <button type="button" class="btn btn-sm" id="hToday">Heute</button>
+                <select class="input" id="hSportFilter" aria-label="Nach Sportart filtern">
                   <option value="all" ${filter === "all" ? "selected" : ""}>Alle Sportarten</option>
                   ${allSports.map((s) => `<option value="${s.id}" ${filter === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
                 </select>
@@ -2432,7 +2643,7 @@
           <div class="card">
             <div class="section-title">
               <span>${state.historySelectedDay ? `Am ${formatDateDE(state.historySelectedDay + "T12:00:00")}` : "Einheiten im Zeitraum"}</span>
-              ${state.historySelectedDay ? `<button class="btn btn-sm" id="clearDayFilter">Alle zeigen</button>` : ""}
+              ${state.historySelectedDay ? `<button type="button" class="btn btn-sm" id="clearDayFilter">Alle zeigen</button>` : ""}
             </div>
             <div class="workout-list">
               ${displayed.length ? displayed.map(renderWorkoutItem).join("") : `
@@ -2489,7 +2700,7 @@
         bindWorkoutRowEvents(main);
       }
 
-      // ---------- View 3: Sportarten (Overview + Detail) ----------
+      // ---------- View 3: Sportarten (Übersicht + Detail) ----------
       function renderSportsView(main) {
         if (state.selectedSportId) {
           renderSportDetail(main, state.selectedSportId);
@@ -2504,7 +2715,7 @@
           <div class="card">
             <div class="section-title">
               <span>Sportarten</span>
-              <button class="btn btn-sm btn-primary" id="addCustomSportBtn">+ Eigene Sportart</button>
+              <button type="button" class="btn btn-sm btn-primary" id="addCustomSportBtn">+ Eigene Sportart</button>
             </div>
             <div class="sport-grid">
               ${all.map((s) => {
@@ -2512,7 +2723,7 @@
                 const thisYear = items.filter((w) => new Date(w.timestamp).getFullYear() === curYear).length;
                 const last = items[0];
                 return `
-                  <button class="sport-card" style="--sport-color:${s.color}" data-open-sport="${s.id}">
+                  <button type="button" class="sport-card" style="--sport-color:${s.color}" data-open-sport="${s.id}">
                     <div class="sport-icon-wrap" style="--sport-color:${s.color}">
                       ${ICONS[s.icon] || ICONS.star}
                     </div>
@@ -2559,7 +2770,7 @@
             )
           : "";
 
-        // Last 6 months bar chart
+        // 6-Monate Balken
         const bars = [];
         for (let i = 5; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -2576,8 +2787,8 @@
 
         main.innerHTML = `
           <div class="sport-detail-bar">
-            <button class="btn btn-sm" id="backToSports">← Sportarten</button>
-            <button class="btn btn-primary btn-sm" id="quickLogSport">+ ${escapeHtml(sp.name)}</button>
+            <button type="button" class="btn btn-sm" id="backToSports">← Sportarten</button>
+            <button type="button" class="btn btn-primary btn-sm" id="quickLogSport">+ ${escapeHtml(sp.name)}</button>
           </div>
 
           <div class="card" style="margin-bottom:14px;">
@@ -2685,7 +2896,7 @@
         let runKm = 0, runMin = 0;
         let bikeKm = 0, bikeMin = 0;
         let longest = null;
-        const weekdays = [0, 0, 0, 0, 0, 0, 0]; // Mo..So
+        const weekdays = [0, 0, 0, 0, 0, 0, 0];
         const daytimes = { Morgen: 0, Mittag: 0, Nachmittag: 0, Abend: 0 };
         const activeDaysSet = new Set();
 
@@ -2770,6 +2981,8 @@
         try {
           const ta = document.createElement("textarea");
           ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
           document.body.appendChild(ta);
           ta.select();
           document.execCommand("copy");
@@ -2804,10 +3017,10 @@
               ${s.ranking.length ? s.ranking.slice(0, 5).map((r, i) => `
                 <div class="wrapped-rank-item">
                   <div style="flex:1;min-width:0;">
-                    <div style="font-weight:800;font-size:${i === 0 ? 18 : 15}px;">#${i + 1} ${escapeHtml(r.sport.name)}</div>
-                    <div class="wrapped-rank-bar" style="width:${Math.round((r.count / maxC) * 100)}%;background:${i === 0 ? "#B4F838" : r.sport.color};"></div>
+                    <div style="font-weight:800;font-size:${i === 0 ? 18 : 15}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${i + 1} ${escapeHtml(r.sport.name)}</div>
+                    <div class="wrapped-rank-bar" style="width:${Math.round((r.count / maxC) * 100)}%;background:${i === 0 ? "#C0FF38" : r.sport.color};"></div>
                   </div>
-                  <div style="text-align:right;">
+                  <div style="text-align:right;flex-shrink:0;">
                     <div style="font-weight:900;font-size:18px;">${r.count}×</div>
                     <div style="font-size:11px;opacity:0.72;">${r.pct}%</div>
                   </div>
@@ -2843,13 +3056,13 @@
           slideBody = `
             <div>
               <div class="wrapped-kicker">Dein Trainings-Rhythmus</div>
-              <div style="font-size:28px;font-weight:900;margin-bottom:6px;">Favorit: ${s.bestWd} · ${s.bestTime}</div>
+              <div style="font-size:26px;font-weight:900;margin-bottom:6px;">Favorit: ${s.bestWd} · ${s.bestTime}</div>
               <div style="opacity:0.8;margin-bottom:20px;">An ${s.activeDays} verschiedenen Tagen warst du aktiv.</div>
-              <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px;">
+              <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;">
                 ${s.weekdays.map((c, i) => `
-                  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0;">
                     <div style="font-size:11px;font-weight:700;">${c || ""}</div>
-                    <div style="width:100%;height:${Math.max(8, Math.round((c / maxW) * 84))}px;border-radius:8px;background:${s.wdNames[i] === s.bestWd ? "#B4F838" : "rgba(255,255,255,0.3)"};"></div>
+                    <div style="width:100%;height:${Math.max(8, Math.round((c / maxW) * 84))}px;border-radius:8px;background:${s.wdNames[i] === s.bestWd ? "#C0FF38" : "rgba(255,255,255,0.3)"};"></div>
                     <div style="font-size:11px;opacity:0.8;">${s.wdNames[i]}</div>
                   </div>
                 `).join("")}
@@ -2863,15 +3076,15 @@
               <div class="wrapped-kicker">SportLog Wrapped · Poster</div>
               <div style="font-size:21px;font-weight:900;letter-spacing:-0.02em;margin-bottom:12px;">${escapeHtml(range.title)}</div>
               <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px;">
-                <div class="wrapped-mini-box" style="padding:10px 8px;text-align:center;">
+                <div class="wrapped-mini-box" style="padding:10px 6px;text-align:center;">
                   <div style="font-size:10.5px;opacity:0.72;">Einheiten</div>
                   <div class="tabular" style="font-size:22px;font-weight:900;color:#C0FF38;">${s.total}</div>
                 </div>
-                <div class="wrapped-mini-box" style="padding:10px 8px;text-align:center;">
+                <div class="wrapped-mini-box" style="padding:10px 6px;text-align:center;">
                   <div style="font-size:10.5px;opacity:0.72;">km</div>
                   <div class="tabular" style="font-size:20px;font-weight:900;">${fmtNumDE(s.totalKm, 0)}</div>
                 </div>
-                <div class="wrapped-mini-box" style="padding:10px 8px;text-align:center;">
+                <div class="wrapped-mini-box" style="padding:10px 6px;text-align:center;">
                   <div style="font-size:10.5px;opacity:0.72;">Std.</div>
                   <div class="tabular" style="font-size:20px;font-weight:900;">${fmtNumDE(s.totalMin / 60, 1)}</div>
                 </div>
@@ -2881,7 +3094,7 @@
               </div>
             </div>
             <div>
-              <button class="btn btn-primary btn-block" id="copyWrappedBtn">Als Text kopieren</button>
+              <button type="button" class="btn btn-primary btn-block" id="copyWrappedBtn">Als Text kopieren</button>
             </div>
           `;
         }
@@ -2890,36 +3103,36 @@
           <div class="card" style="margin-bottom:14px;">
             <div class="period-toolbar" style="margin-bottom:${state.wrappedMode === "custom" ? "10px" : "0"};">
               <div class="segmented">
-                <button class="seg-btn ${state.wrappedMode === "week" ? "active" : ""}" data-wmode="week">Woche</button>
-                <button class="seg-btn ${state.wrappedMode === "month" ? "active" : ""}" data-wmode="month">Monat</button>
-                <button class="seg-btn ${state.wrappedMode === "year" ? "active" : ""}" data-wmode="year">Jahr</button>
-                <button class="seg-btn ${state.wrappedMode === "custom" ? "active" : ""}" data-wmode="custom">Zeitraum</button>
+                <button type="button" class="seg-btn ${state.wrappedMode === "week" ? "active" : ""}" data-wmode="week">Woche</button>
+                <button type="button" class="seg-btn ${state.wrappedMode === "month" ? "active" : ""}" data-wmode="month">Monat</button>
+                <button type="button" class="seg-btn ${state.wrappedMode === "year" ? "active" : ""}" data-wmode="year">Jahr</button>
+                <button type="button" class="seg-btn ${state.wrappedMode === "custom" ? "active" : ""}" data-wmode="custom">Zeitraum</button>
               </div>
               ${state.wrappedMode !== "custom" ? `
                 <div class="period-nav">
-                  <button class="icon-btn" id="wPrev" aria-label="Zurück">‹</button>
+                  <button type="button" class="icon-btn" id="wPrev" aria-label="Zurück">‹</button>
                   <div class="period-label">${escapeHtml(range.title)}</div>
-                  <button class="icon-btn" id="wNext" aria-label="Vor">›</button>
+                  <button type="button" class="icon-btn" id="wNext" aria-label="Vor">›</button>
                 </div>
               ` : ""}
               <div class="segmented">
-                <button class="seg-btn ${state.wrappedDisplay === "story" ? "active" : ""}" data-wdisp="story">Story</button>
-                <button class="seg-btn ${state.wrappedDisplay === "overview" ? "active" : ""}" data-wdisp="overview">Übersicht</button>
+                <button type="button" class="seg-btn ${state.wrappedDisplay === "story" ? "active" : ""}" data-wdisp="story">Story</button>
+                <button type="button" class="seg-btn ${state.wrappedDisplay === "overview" ? "active" : ""}" data-wdisp="overview">Übersicht</button>
               </div>
             </div>
             ${state.wrappedMode === "custom" ? `
               <div class="wrapped-custom-row">
                 <div class="form-row">
                   <div class="field" style="margin:0;">
-                    <label>Von</label>
+                    <label for="wcFrom">Von</label>
                     <input class="input" type="date" id="wcFrom" value="${state.wrappedCustomFrom}" />
                   </div>
                   <div class="field" style="margin:0;">
-                    <label>Bis</label>
+                    <label for="wcTo">Bis</label>
                     <input class="input" type="date" id="wcTo" value="${state.wrappedCustomTo}" />
                   </div>
                 </div>
-                <button class="btn btn-primary btn-block" id="wcApply">Generieren</button>
+                <button type="button" class="btn btn-primary btn-block" id="wcApply">Generieren</button>
               </div>
             ` : ""}
           </div>
@@ -2935,15 +3148,15 @@
               ${slideBody}
             </div>
             <div class="wrapped-controls">
-              <button class="btn" id="wsPrev">← Zurück</button>
-              <button class="btn btn-sm" id="wsAuto">${state.wrappedAutoPlay ? "Pause" : "Auto-Play"}</button>
-              <button class="btn btn-primary" id="wsNext">Weiter →</button>
+              <button type="button" class="btn" id="wsPrev">← Zurück</button>
+              <button type="button" class="btn btn-sm" id="wsAuto">${state.wrappedAutoPlay ? "Pause" : "Auto-Play"}</button>
+              <button type="button" class="btn btn-primary" id="wsNext">Weiter →</button>
             </div>
           ` : `
             <div class="card">
               <div class="section-title">
                 <span>${escapeHtml(range.title)}</span>
-                <button class="btn btn-primary btn-sm" id="copyWrappedBtnOverview">Kopieren</button>
+                <button type="button" class="btn btn-primary btn-sm" id="copyWrappedBtnOverview">Kopieren</button>
               </div>
               <div class="kpi-row cols-4">
                 <div class="card-sm"><div class="kpi-label">Einheiten</div><div class="kpi-value">${s.total}</div></div>
@@ -3047,7 +3260,7 @@
         });
       }
 
-      // ---------- Shared Row Events ----------
+      // ---------- Gemeinsame Zeilen-Events ----------
       function bindWorkoutRowEvents(container) {
         container.querySelectorAll("[data-edit-id]").forEach((btn) => {
           btn.addEventListener("click", (e) => {
@@ -3072,16 +3285,17 @@
         });
       }
 
-      // ---------- Main Render ----------
+      // ---------- Haupt-Render ----------
       function render() {
         const main = document.getElementById("appMain");
+        if (!main) return;
         if (state.view === "log") renderLogView(main);
         else if (state.view === "history") renderHistoryView(main);
         else if (state.view === "sports") renderSportsView(main);
         else if (state.view === "wrapped") renderWrappedView(main);
       }
 
-      // ---------- Global Events & Init ----------
+      // ---------- Initialisierung & Globale Events ----------
       function init() {
         loadLocal();
         document.querySelectorAll("[data-view]").forEach((btn) => {
@@ -3097,7 +3311,7 @@
           else openSettingsModal();
         });
 
-        // Mac Keyboard Shortcuts
+        // Mac Tastatur-Shortcuts
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") closeModal();
           if (state.view === "wrapped" && state.wrappedDisplay === "story" && !document.getElementById("modalRoot").innerHTML) {
@@ -3108,7 +3322,7 @@
 
         render();
 
-        // Auto-sync on load / focus
+        // Auto-Sync beim Start und bei Fokus
         if (state.config.autoSync && state.config.githubToken && state.config.gistId) {
           pullFromGist(true);
         }
