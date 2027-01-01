@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SportLog" />
+  <meta name="theme-color" content="#0B0E14" />
+  <title>SportLog – Minimalistisches Sport-Tracking</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0E14'/%3E%3Cpath d='M22 62 L38 40 L52 54 L76 26' fill='none' stroke='%23B4F838' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='76' cy='26' r='6' fill='%23B4F838'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B0E14'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='%23131822' stroke='%23232C3D' stroke-width='3'/%3E%3Cpath d='M40 112 L68 72 L94 98 L138 48' fill='none' stroke='%23B4F838' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='138' cy='48' r='10' fill='%23B4F838'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0B0E14;
+      --surface: #131822;
+      --surface-2: #19202D;
+      --surface-hover: #1E2736;
+      --border: #232C3D;
+      --text: #F2F5F9;
+      --text-muted: #93A0B8;
+      --text-dim: #66738B;
+      --accent: #B4F838;
+      --accent-dark: #8FD414;
+      --accent-text: #0B0E14;
+      --danger: #FF5C72;
+      --warning: #FFB547;
+      --ok: #38E59E;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-h: 64px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --surface-2: #EEF1F7;
+      --surface-hover: #E6EBF3;
+      --border: #DCE2EC;
+      --text: #111827;
+      --text-muted: #526077;
+      --text-dim: #7A879C;
+      --accent: #65A30D;
+      --accent-dark: #4D7C0F;
+      --accent-text: #FFFFFF;
+      --shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Prevent iOS auto-zoom on input focus */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 16px calc(96px + var(--safe-bottom));
+    }
+
+    @media (min-width: 820px) {
+      .app-shell {
+        padding: 20px 24px 48px;
+      }
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      position: sticky;
+      top: calc(8px + var(--safe-top));
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: none;
+    }
+    @media (min-width: 480px) {
+      .brand-sub { display: block; }
+    }
+
+    /* Desktop Nav */
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    @media (min-width: 820px) {
+      .desktop-nav { display: flex; }
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .nav-btn:hover { color: var(--text); background: var(--surface-hover); }
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .sync-badge:hover { border-color: var(--accent); }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+    .sync-badge.ok .sync-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .sync-badge.syncing .sync-dot { background: var(--warning); animation: pulse 1s infinite; }
+    .sync-badge.error .sync-dot { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--accent); background: var(--surface-hover); }
+
+    /* Mobile Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+    }
+    @media (min-width: 820px) {
+      .bottom-nav { display: none; }
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(90deg, rgba(180,248,56,0.12), rgba(56,229,158,0.08));
+      border: 1px solid rgba(180,248,56,0.3);
+      font-size: 13px;
+    }
+    .demo-banner strong { color: var(--accent); }
+    .demo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* Demo Banner removed in clean production build */
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-sm {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .grid-2 { grid-template-columns: 1.25fr 0.75fr; }
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 600px) {
+      .kpi-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--text-dim); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-danger {
+      background: rgba(255, 92, 114, 0.14);
+      border-color: rgba(255, 92, 114, 0.35);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: rgba(255, 92, 114, 0.24); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-block { width: 100%; padding: 13px 16px; font-size: 15px; }
+
+    /* Sport Grid */
+    .sport-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 520px) {
+      .sport-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .sport-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      text-align: left;
+    }
+    .sport-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--sport-color, var(--accent));
+      transform: translateY(-1px);
+    }
+    .sport-card:active { transform: scale(0.98); }
+    .sport-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--sport-color, var(--accent)) 18%, transparent);
+      color: var(--sport-color, var(--accent));
+      border: 1px solid color-mix(in srgb, var(--sport-color, var(--accent)) 35%, transparent);
+    }
+    .sport-name {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .sport-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Workout List Item */
+    .workout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .workout-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease;
+    }
+    .workout-item:hover { border-color: var(--text-dim); }
+    .workout-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .workout-info { min-width: 0; }
+    .workout-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .workout-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .workout-metrics {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill.accent {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      color: var(--accent);
+    }
+    .workout-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus { border-color: var(--accent); }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* History Period Nav & Calendar */
+    .period-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .period-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .period-label {
+      font-weight: 700;
+      font-size: 15px;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .week-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      padding: 12px 0 4px;
+    }
+    .week-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .week-day.selected { border-color: var(--accent); }
+    .week-day.today { box-shadow: inset 0 0 0 1px var(--accent); }
+    .week-day-name { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .week-day-num { font-size: 12px; font-weight: 700; }
+    .week-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-head {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding-bottom: 4px;
+    }
+    .cal-cell {
+      min-height: 54px;
+      padding: 6px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+    }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--accent); }
+    .cal-cell.selected { background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); border-color: var(--accent); }
+    .cal-num { font-size: 12px; font-weight: 700; }
+
+    /* Bar chart (6 months) */
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 120px;
+      padding-top: 16px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 44px;
+      border-radius: 8px 8px 4px 4px;
+      background: var(--sport-color, var(--accent));
+      min-height: 6px;
+      transition: height 0.3s ease;
+    }
+    .bar-val { font-size: 11px; font-weight: 700; }
+    .bar-lbl { font-size: 11px; color: var(--text-muted); }
+
+    /* Wrapped Story Slides */
+    .wrapped-stage {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 440px;
+      padding: 20px 22px 24px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+      touch-action: pan-y;
+      box-shadow: var(--shadow);
+    }
+    .wrapped-slide-0 { background: linear-gradient(145deg, #101828 0%, #1F3A1D 55%, #0F2922 100%); }
+    .wrapped-slide-1 { background: linear-gradient(145deg, #1A1033 0%, #3B1D5E 55%, #162447 100%); }
+    .wrapped-slide-2 { background: linear-gradient(145deg, #0D2538 0%, #0F4C5C 55%, #1B263B 100%); }
+    .wrapped-slide-3 { background: linear-gradient(145deg, #2D1B0E 0%, #6D2E1B 55%, #1E1E2C 100%); }
+    .wrapped-slide-4 { background: linear-gradient(145deg, #0B0E14 0%, #1C2612 60%, #131822 100%); border: 1px solid rgba(180,248,56,0.4); }
+
+    .story-progress {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .progress-track {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.22);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #B4F838;
+      border-radius: 99px;
+    }
+    .progress-fill.done { width: 100%; }
+
+    .wrapped-big {
+      font-size: clamp(52px, 11vw, 84px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #B4F838;
+    }
+    .wrapped-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.72);
+      margin-bottom: 8px;
+    }
+    .wrapped-rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.09);
+      margin-bottom: 8px;
+    }
+    .wrapped-rank-bar {
+      height: 6px;
+      border-radius: 99px;
+      background: #B4F838;
+      margin-top: 5px;
+    }
+    .wrapped-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 14, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 150;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    @media (min-width: 820px) {
+      .toast { bottom: 28px; }
+    }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--text-muted); }
+    .small { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand" id="brandHome" title="Zur Startseite">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4F838" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 17 9 11 13 15 21 7"></polyline>
+            <circle cx="21" cy="7" r="2" fill="#B4F838"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SportLog</div>
+          <div class="brand-sub">Lokal &amp; Gist-Sync</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Hauptnavigation">
+        <button class="nav-btn active" data-view="log">Loggen</button>
+        <button class="nav-btn" data-view="history">Verlauf</button>
+        <button class="nav-btn" data-view="sports">Sportarten</button>
+        <button class="nav-btn" data-view="wrapped">Wrapped</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="sync-badge" id="syncBadge" title="GitHub Gist Sync-Status">
+          <span class="sync-dot"></span>
+          <span id="syncText">Lokal</span>
+        </button>
+        <button class="icon-btn" id="openSettingsBtn" title="Einstellungen & Sync" aria-label="Einstellungen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.31.13.65.2 1 .2H21a2 2 0 1 1 0 4h-.09c-.66 0-1.26.39-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main id="appMain"></main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button class="tab-btn active" data-view="log">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Loggen</span>
+    </button>
+    <button class="tab-btn" data-view="history">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Verlauf</span>
+    </button>
+    <button class="tab-btn" data-view="sports">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Sportarten</span>
+    </button>
+    <button class="tab-btn" data-view="wrapped">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>
+      <span>Wrapped</span>
+    </button>
+  </nav>
+
+  <!-- Modal Root -->
+  <div id="modalRoot"></div>
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "sportlog_data_v1";
+      const CONFIG_KEY = "sportlog_config_v1";
+      const GIST_FILENAME = "sportlog-data.json";
+
+      // ---------- Sport Definitions & Minimal SVG Icons ----------
+      const ICONS = {
+        dumbbell: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>`,
+        run: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M7 20l3-6 3 2 2-5M9 9l4-1 3 3 3-1M5 12l4-3"/></svg>`,
+        bike: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 2 0 1 1 0 0 0-2 0M12 17.5V14l-3-3 4-3 2 3h2"/></svg>`,
+        ball: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10l4-3z"/></svg>`,
+        racket: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="14" cy="8" rx="5" ry="6" transform="rotate(35 14 8)"/><path d="M9.5 14.5L4 20M7 17l2 2"/></svg>`,
+        circuit: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>`,
+        outdoor: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4 10h16M7 10v4M17 10v4"/></svg>`,
+        triathlon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><circle cx="12" cy="7" r="3"/><path d="M12 10v4"/></svg>`,
+        swim: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M4 11l5-3 4 3 4-2"/></svg>`,
+        mountain: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-12 4 7 3-5 5 10H3z"/></svg>`,
+        star: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>`,
+        yoga: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M7 12l5 1 5-1M6 19c2-2 4-3 6-3s4 1 6 3"/></svg>`,
+      };
+
+      const BASE_SPORTS = [
+        // Primär (8)
+        { id: "gym", name: "Gym", primary: true, hasDistance: false, unitType: "time", color: "#B4F838", icon: "dumbbell" },
+        { id: "laufen", name: "Laufen", primary: true, hasDistance: true, unitType: "pace", color: "#38BDF8", icon: "run" },
+        { id: "rennrad", name: "Rennrad", primary: true, hasDistance: true, unitType: "speed", color: "#FB923C", icon: "bike" },
+        { id: "fussball", name: "Fußball", primary: true, hasDistance: false, unitType: "time", color: "#4ADE80", icon: "ball" },
+        { id: "padel", name: "Padel", primary: true, hasDistance: false, unitType: "time", color: "#FACC15", icon: "racket" },
+        { id: "zirkeltraining", name: "Zirkeltraining", primary: true, hasDistance: false, unitType: "time", color: "#F472B6", icon: "circuit" },
+        { id: "outdoor-gym", name: "Outdoor-Gym", primary: true, hasDistance: false, unitType: "time", color: "#2DD4BF", icon: "outdoor" },
+        { id: "triathlon", name: "Triathlon", primary: true, hasDistance: true, unitType: "speed", color: "#A78BFA", icon: "triathlon" },
+        // Weitere (14)
+        { id: "schwimmen", name: "Schwimmen", primary: false, hasDistance: true, unitType: "pace", color: "#0EA5E9", icon: "swim" },
+        { id: "mountainbike", name: "Mountainbike", primary: false, hasDistance: true, unitType: "speed", color: "#F97316", icon: "bike" },
+        { id: "gravel", name: "Gravel / Rad", primary: false, hasDistance: true, unitType: "speed", color: "#EAB308", icon: "bike" },
+        { id: "wandern", name: "Wandern", primary: false, hasDistance: true, unitType: "pace", color: "#10B981", icon: "mountain" },
+        { id: "tennis", name: "Tennis", primary: false, hasDistance: false, unitType: "time", color: "#BEF264", icon: "racket" },
+        { id: "squash", name: "Squash", primary: false, hasDistance: false, unitType: "time", color: "#FB7185", icon: "racket" },
+        { id: "tischtennis", name: "Tischtennis", primary: false, hasDistance: false, unitType: "time", color: "#34D399", icon: "racket" },
+        { id: "basketball", name: "Basketball", primary: false, hasDistance: false, unitType: "time", color: "#F59E0B", icon: "ball" },
+        { id: "yoga", name: "Yoga / Mobility", primary: false, hasDistance: false, unitType: "time", color: "#C084FC", icon: "yoga" },
+        { id: "hiit", name: "HIIT", primary: false, hasDistance: false, unitType: "time", color: "#F43F5E", icon: "circuit" },
+        { id: "bouldern", name: "Bouldern", primary: false, hasDistance: false, unitType: "time", color: "#818CF8", icon: "mountain" },
+        { id: "rudern", name: "Rudern", primary: false, hasDistance: true, unitType: "pace", color: "#06B6D4", icon: "swim" },
+        { id: "spazieren", name: "Spazieren", primary: false, hasDistance: false, unitType: "time", color: "#94A3B8", icon: "run" },
+        { id: "core", name: "Core / Dehnen", primary: false, hasDistance: false, unitType: "time", color: "#22D3EE", icon: "yoga" },
+      ];
+
+      // ---------- Helpers: Date Padding (defined before state initialization to avoid TDZ error) ----------
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function toLocalDateStr(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+
+      // ---------- State ----------
+      let state = {
+        data: null,
+        config: {
+          githubToken: "",
+          gistId: "",
+          autoSync: true,
+          theme: "dark",
+        },
+        syncStatus: "local", // local | ok | syncing | error
+        syncError: "",
+        view: "log", // log | history | sports | wrapped
+        showAllSports: false,
+        sportSearch: "",
+        selectedSportId: null, // for detail view inside sports
+        historyMode: "week", // week | month
+        historySportFilter: "all",
+        historyCursor: new Date(), // reference date
+        historySelectedDay: null, // YYYY-MM-DD
+        wrappedMode: "year", // week | month | year | custom
+        wrappedCursor: new Date(),
+        wrappedYear: new Date().getFullYear(),
+        wrappedCustomFrom: toLocalDateStr(new Date(new Date().getFullYear(), 0, 1)),
+        wrappedCustomTo: toLocalDateStr(new Date()),
+        wrappedDisplay: "story", // story | overview
+        wrappedSlide: 0,
+        wrappedAutoPlay: false,
+        wrappedTimer: null,
+      };
+
+      // ---------- Helpers: Local Date / Time & Formatting ----------
+      function toLocalTimeStr(d) {
+        return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+
+      // Parse YYYY-MM-DD and HH:MM strictly as local time and return ISO string preserving instant
+      function combineLocalToISO(dateStr, timeStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const [hh, mm] = (timeStr || "12:00").split(":").map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0, 0);
+        return dt.toISOString();
+      }
+
+      function formatDateDE(isoOrDate) {
+        const d = typeof isoOrDate === "string" ? new Date(isoOrDate) : isoOrDate;
+        return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+
+      function formatWeekdayShort(d) {
+        return d.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+      }
+
+      function formatMonthYear(d) {
+        return d.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+      }
+
+      function parseDecimalDE(val) {
+        if (val === null || val === undefined) return null;
+        const s = String(val).trim().replace(",", ".");
+        if (!s) return null;
+        const n = Number(s);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      }
+
+      function fmtNumDE(n, digits = 1) {
+        return Number(n).toLocaleString("de-DE", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        });
+      }
+
+      function calcPaceOrSpeed(sport, distanceKm, durationMin) {
+        if (!distanceKm || !durationMin || distanceKm <= 0 || durationMin <= 0) return "";
+        if (sport && sport.unitType === "speed") {
+          const kmh = distanceKm / (durationMin / 60);
+          return `${fmtNumDE(kmh, 1)} km/h`;
+        }
+        const minPerKm = durationMin / distanceKm;
+        const mins = Math.floor(minPerKm);
+        const secs = Math.round((minPerKm - mins) * 60);
+        return `${mins}:${pad2(secs === 60 ? 59 : secs)} min/km`;
+      }
+
+      // DIN / ISO 8601 Week (Monday = 1)
+      function getISOWeekInfo(date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const dayNum = d.getDay() || 7;
+        d.setDate(d.getDate() + 4 - dayNum);
+        const yearStart = new Date(d.getFullYear(), 0, 1);
+        const week = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        const mon = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() || 7) - 1));
+        const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6, 23, 59, 59, 999);
+        return { week, year: d.getFullYear(), start: mon, end: sun };
+      }
+
+      function genId() {
+        return "w_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function getAllSports() {
+        return [...BASE_SPORTS, ...(state.data?.customSports || [])];
+      }
+
+      function getSport(id) {
+        return getAllSports().find((s) => s.id === id) || {
+          id, name: id, color: "#94A3B8", icon: "star", hasDistance: false, unitType: "time"
+        };
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      // ---------- Empty Initial State (Clean Production Build) ----------
+      function createEmptyData() {
+        return {
+          version: 1,
+          appName: "SportLog",
+          lastModified: new Date().toISOString(),
+          customSports: [],
+          workouts: [],
+          deletedIds: {},
+        };
+      }
+
+      // ---------- Persistence & Smart Merge ----------
+      function loadLocal() {
+        try {
+          const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null");
+          if (cfg) state.config = { ...state.config, ...cfg };
+        } catch {}
+        applyTheme(state.config.theme);
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state.data = JSON.parse(raw);
+            if (!state.data.deletedIds) state.data.deletedIds = {};
+            if (!state.data.customSports) state.data.customSports = [];
+            if (!state.data.workouts) state.data.workouts = [];
+          } else {
+            state.data = createEmptyData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+          }
+        } catch {
+          state.data = createEmptyData();
+        }
+      }
+
+      function saveLocal() {
+        state.data.lastModified = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      }
+
+      function saveConfig() {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
+        applyTheme(state.config.theme);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+      }
+
+      function mergeDatasets(local, remote) {
+        const deleted = { ...(local.deletedIds || {}), ...(remote.deletedIds || {}) };
+        const map = new Map();
+
+        for (const w of [...(local.workouts || []), ...(remote.workouts || [])]) {
+          if (!w || !w.id) continue;
+          const delAt = deleted[w.id];
+          const wUpd = w.updatedAt || w.timestamp || "";
+          if (delAt && delAt >= wUpd) continue;
+          const prev = map.get(w.id);
+          if (!prev || (wUpd >= (prev.updatedAt || prev.timestamp || ""))) {
+            map.set(w.id, w);
+          }
+        }
+
+        const customMap = new Map();
+        for (const s of [...(local.customSports || []), ...(remote.customSports || [])]) {
+          if (s && s.id) customMap.set(s.id, s);
+        }
+
+        const mergedWorkouts = Array.from(map.values()).sort(
+          (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+        );
+
+        return {
+          version: 1,
+          appName: "SportLog",
+          lastModified: new Date().toISOString(),
+          customSports: Array.from(customMap.values()),
+          workouts: mergedWorkouts,
+          deletedIds: deleted,
+        };
+      }
+
+      function setSyncStatus(status, err = "") {
+        state.syncStatus = status;
+        state.syncError = err;
+        const badge = document.getElementById("syncBadge");
+        const text = document.getElementById("syncText");
+        badge.className = "sync-badge " + (status === "local" ? "" : status);
+        if (status === "local") text.textContent = "Lokal";
+        if (status === "ok") text.textContent = "Sync OK";
+        if (status === "syncing") text.textContent = "Synchronisiere…";
+        if (status === "error") text.textContent = "Fehler";
+        badge.title = err || `Status: ${text.textContent}`;
+      }
+
+      async function gistRequest(url, options = {}) {
+        const headers = {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${state.config.githubToken.trim()}`,
+          ...(options.headers || {}),
+        };
+        const res = await fetch(url, { ...options, headers });
+        if (!res.ok) {
+          throw new Error(`GitHub API ${res.status}`);
+        }
+        return res.json();
+      }
+
+      async function pullFromGist(merge = true) {
+        if (!state.config.githubToken || !state.config.gistId) {
+          setSyncStatus("local");
+          return false;
+        }
+        setSyncStatus("syncing");
+        try {
+          const gist = await gistRequest(`https://api.github.com/gists/${state.config.gistId.trim()}`);
+          const file = gist.files && gist.files[GIST_FILENAME];
+          if (file && file.content) {
+            const remote = JSON.parse(file.content);
+            state.data = merge ? mergeDatasets(state.data, remote) : remote;
+            saveLocal();
+          }
+          setSyncStatus("ok");
+          render();
+          return true;
+        } catch (e) {
+          setSyncStatus("error", e.message);
+          return false;
+        }
+      }
+
+      async function pushToGist() {
+        if (!state.config.githubToken || !state.config.gistId) {
+          setSyncStatus("local");
+          return false;
+        }
+        setSyncStatus("syncing");
+        try {
+          await gistRequest(`https://api.github.com/gists/${state.config.gistId.trim()}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              files: {
+                [GIST_FILENAME]: {
+                  content: JSON.stringify(state.data, null, 2),
+                },
+              },
+            }),
+          });
+          setSyncStatus("ok");
+          return true;
+        } catch (e) {
+          setSyncStatus("error", e.message);
+          return false;
+        }
+      }
+
+      async function syncNow() {
+        const ok = await pullFromGist(true);
+        if (ok) {
+          const pushed = await pushToGist();
+          if (pushed) showToast("Mit GitHub Gist synchronisiert");
+        }
+      }
+
+      async function createNewGist() {
+        if (!state.config.githubToken.trim()) {
+          showToast("Bitte zuerst GitHub Token eingeben");
+          return;
+        }
+        setSyncStatus("syncing");
+        try {
+          const created = await gistRequest("https://api.github.com/gists", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              description: "SportLog Sync-Daten (privat)",
+              public: false,
+              files: {
+                [GIST_FILENAME]: {
+                  content: JSON.stringify(state.data, null, 2),
+                },
+              },
+            }),
+          });
+          state.config.gistId = created.id;
+          saveConfig();
+          setSyncStatus("ok");
+          showToast("Privater Gist erstellt!");
+          openSettingsModal();
+        } catch (e) {
+          setSyncStatus("error", e.message);
+          showToast("Fehler beim Erstellen: " + e.message);
+        }
+      }
+
+      function afterDataChange() {
+        saveLocal();
+        render();
+        if (state.config.autoSync && state.config.githubToken && state.config.gistId) {
+          pushToGist();
+        }
+      }
+
+      // ---------- Data Queries ----------
+      function sortedWorkouts() {
+        return [...(state.data.workouts || [])].sort(
+          (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+        );
+      }
+
+      function workoutsInRange(start, end, sportFilter = "all") {
+        const s = start.getTime();
+        const e = end.getTime();
+        return sortedWorkouts().filter((w) => {
+          const t = new Date(w.timestamp).getTime();
+          if (t < s || t > e) return false;
+          if (sportFilter && sportFilter !== "all" && w.sportId !== sportFilter) return false;
+          return true;
+        });
+      }
+
+      // ---------- Navigation ----------
+      function switchView(view) {
+        state.view = view;
+        if (view !== "wrapped") stopWrappedAutoPlay();
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === view);
+        });
+        render();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      // ---------- Modals ----------
+      function closeModal() {
+        document.getElementById("modalRoot").innerHTML = "";
+        const confirmEl = document.getElementById("confirmBackdrop");
+        if (confirmEl) confirmEl.remove();
+      }
+
+      // Custom confirmation dialog (replaces native confirm() for iframe/sandbox compatibility)
+      function openConfirmModal(message, onConfirm) {
+        const prev = document.getElementById("confirmBackdrop");
+        if (prev) prev.remove();
+        const backdrop = document.createElement("div");
+        backdrop.id = "confirmBackdrop";
+        backdrop.className = "modal-backdrop";
+        backdrop.style.zIndex = "120";
+        backdrop.innerHTML = `
+          <div class="modal" role="alertdialog" aria-modal="true" style="max-width:380px;">
+            <div class="modal-header">
+              <div class="modal-title">Bestätigen</div>
+              <button type="button" class="icon-btn" data-confirm-cancel aria-label="Schließen">✕</button>
+            </div>
+            <div class="modal-body">
+              <p style="margin:0 0 18px;">${escapeHtml(message)}</p>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-block" data-confirm-cancel>Abbrechen</button>
+                <button type="button" class="btn btn-danger btn-block" data-confirm-ok>Löschen</button>
+              </div>
+            </div>
+          </div>
+        `;
+        const cleanup = () => backdrop.remove();
+        backdrop.querySelectorAll("[data-confirm-cancel]").forEach((btn) => {
+          btn.addEventListener("click", cleanup);
+        });
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) cleanup();
+        });
+        backdrop.querySelector("[data-confirm-ok]").addEventListener("click", () => {
+          cleanup();
+          onConfirm();
+        });
+        document.body.appendChild(backdrop);
+      }
+
+      function openModal(titleHtml, bodyHtml) {
+        const root = document.getElementById("modalRoot");
+        root.innerHTML = `
+          <div class="modal-backdrop" id="modalBackdrop">
+            <div class="modal" role="dialog" aria-modal="true">
+              <div class="modal-header">
+                <div class="modal-title">${titleHtml}</div>
+                <button class="icon-btn" id="closeModalBtn" aria-label="Schließen">✕</button>
+              </div>
+              <div class="modal-body">${bodyHtml}</div>
+            </div>
+          </div>
+        `;
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+        document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+          if (e.target.id === "modalBackdrop") closeModal();
+        });
+      }
+
+      function openWorkoutModal({ sportId, workout = null }) {
+        const isEdit = !!workout;
+        const activeSportId = workout ? workout.sportId : sportId;
+        const sport = getSport(activeSportId);
+        const dt = workout ? new Date(workout.timestamp) : new Date();
+        const dateVal = toLocalDateStr(dt);
+        const timeVal = toLocalTimeStr(dt);
+        const allSports = getAllSports();
+
+        const title = isEdit
+          ? `Einheit bearbeiten`
+          : `<span class="sport-icon-wrap" style="--sport-color:${sport.color};width:30px;height:30px">${ICONS[sport.icon] || ICONS.star}</span> ${escapeHtml(sport.name)} loggen`;
+
+        const body = `
+          <form id="workoutForm">
+            ${isEdit ? `
+              <div class="field">
+                <label>Sportart</label>
+                <select class="input" id="wfSport">
+                  ${allSports.map((s) => `<option value="${s.id}" ${s.id === activeSportId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+                </select>
+              </div>
+            ` : `<input type="hidden" id="wfSport" value="${activeSportId}" />`}
+
+            <div class="form-row">
+              <div class="field">
+                <label>Datum</label>
+                <input class="input" type="date" id="wfDate" value="${dateVal}" required />
+              </div>
+              <div class="field">
+                <label>Uhrzeit</label>
+                <input class="input" type="time" id="wfTime" value="${timeVal}" required />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:6px;margin:-4px 0 14px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="qNow">Jetzt</button>
+              <button type="button" class="btn btn-sm" id="qMinus1">Heute -1h</button>
+              <button type="button" class="btn btn-sm" id="qYest">Gestern</button>
+            </div>
+
+            <div id="wfDynamicFields"></div>
+
+            <div class="field">
+              <label>Kurze Notiz (optional)</label>
+              <input class="input" type="text" id="wfNote" placeholder="z.B. Rheinrunde, Beine, gutes Match…" value="${escapeHtml(workout?.note || "")}" />
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:16px;">
+              ${isEdit ? `<button type="button" class="btn btn-danger" id="wfDelete">Löschen</button>` : ""}
+              <button type="submit" class="btn btn-primary btn-block">${isEdit ? "Änderungen speichern" : "Einheit speichern"}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(title, body);
+
+        const renderDynamicFields = () => {
+          const sp = getSport(document.getElementById("wfSport").value);
+          const container = document.getElementById("wfDynamicFields");
+          const distVal = workout?.distanceKm ?? "";
+          const durVal = workout?.durationMin ?? "";
+          if (sp.hasDistance) {
+            container.innerHTML = `
+              <div class="form-row">
+                <div class="field">
+                  <label>Distanz (km, optional)</label>
+                  <input class="input" type="text" inputmode="decimal" id="wfDist" placeholder="z.B. 10,5" value="${distVal !== "" ? String(distVal).replace(".", ",") : ""}" />
+                </div>
+                <div class="field">
+                  <label>Dauer (min, optional)</label>
+                  <input class="input" type="text" inputmode="decimal" id="wfDur" placeholder="z.B. 52" value="${durVal !== "" ? durVal : ""}" />
+                </div>
+              </div>
+              <div id="wfLivePace" class="small muted" style="margin:-6px 0 12px;min-height:16px;"></div>
+            `;
+            const updatePace = () => {
+              const d = parseDecimalDE(document.getElementById("wfDist").value);
+              const t = parseDecimalDE(document.getElementById("wfDur").value);
+              const out = calcPaceOrSpeed(sp, d, t);
+              document.getElementById("wfLivePace").innerHTML = out
+                ? `Automatisch berechnet: <strong style="color:var(--accent)">${out}</strong>`
+                : "";
+            };
+            document.getElementById("wfDist").addEventListener("input", updatePace);
+            document.getElementById("wfDur").addEventListener("input", updatePace);
+            updatePace();
+          } else {
+            container.innerHTML = `
+              <div class="field">
+                <label>Dauer (min, optional)</label>
+                <input class="input" type="text" inputmode="decimal" id="wfDur" placeholder="z.B. 60" value="${durVal !== "" ? durVal : ""}" />
+              </div>
+            `;
+          }
+        };
+
+        renderDynamicFields();
+        if (isEdit) {
+          document.getElementById("wfSport").addEventListener("change", renderDynamicFields);
+        }
+
+        document.getElementById("qNow").addEventListener("click", () => {
+          const n = new Date();
+          document.getElementById("wfDate").value = toLocalDateStr(n);
+          document.getElementById("wfTime").value = toLocalTimeStr(n);
+        });
+        document.getElementById("qMinus1").addEventListener("click", () => {
+          const n = new Date(Date.now() - 3600000);
+          document.getElementById("wfDate").value = toLocalDateStr(n);
+          document.getElementById("wfTime").value = toLocalTimeStr(n);
+        });
+        document.getElementById("qYest").addEventListener("click", () => {
+          const n = new Date();
+          n.setDate(n.getDate() - 1);
+          document.getElementById("wfDate").value = toLocalDateStr(n);
+          document.getElementById("wfTime").value = toLocalTimeStr(n);
+        });
+
+        if (isEdit) {
+          document.getElementById("wfDelete").addEventListener("click", () => {
+            openConfirmModal("Diese Einheit wirklich löschen?", () => {
+              deleteWorkout(workout.id);
+              closeModal();
+            });
+          });
+        }
+
+        document.getElementById("workoutForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const spId = document.getElementById("wfSport").value;
+          const dateS = document.getElementById("wfDate").value;
+          const timeS = document.getElementById("wfTime").value;
+          const distEl = document.getElementById("wfDist");
+          const durEl = document.getElementById("wfDur");
+          const distanceKm = distEl ? parseDecimalDE(distEl.value) : null;
+          const durationMin = durEl ? parseDecimalDE(durEl.value) : null;
+          const note = document.getElementById("wfNote").value.trim();
+          const timestamp = combineLocalToISO(dateS, timeS);
+          const nowIso = new Date().toISOString();
+
+          if (isEdit) {
+            const idx = state.data.workouts.findIndex((w) => w.id === workout.id);
+            if (idx !== -1) {
+              state.data.workouts[idx] = {
+                ...state.data.workouts[idx],
+                sportId: spId,
+                timestamp,
+                distanceKm,
+                durationMin,
+                note,
+                updatedAt: nowIso,
+              };
+            }
+            showToast("Einheit aktualisiert");
+          } else {
+            state.data.workouts.push({
+              id: genId(),
+              sportId: spId,
+              timestamp,
+              distanceKm,
+              durationMin,
+              note,
+              updatedAt: nowIso,
+            });
+            showToast(`${getSport(spId).name} gespeichert!`);
+          }
+          closeModal();
+          afterDataChange();
+        });
+      }
+
+      function deleteWorkout(id) {
+        state.data.workouts = state.data.workouts.filter((w) => w.id !== id);
+        state.data.deletedIds[id] = new Date().toISOString();
+        showToast("Einheit gelöscht");
+        afterDataChange();
+      }
+
+      function openCustomSportModal() {
+        openModal("Eigene Sportart hinzufügen", `
+          <form id="customSportForm">
+            <div class="field">
+              <label>Name der Sportart</label>
+              <input class="input" id="csName" placeholder="z.B. Boxen, Skifahren…" required />
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label>Farbe</label>
+                <input class="input" type="color" id="csColor" value="#B4F838" style="height:44px;padding:4px;" />
+              </div>
+              <div class="field">
+                <label>Distanz tracken?</label>
+                <select class="input" id="csDist">
+                  <option value="0">Nein (nur Zeit/Häufigkeit)</option>
+                  <option value="pace">Ja (km + Pace min/km)</option>
+                  <option value="speed">Ja (km + Tempo km/h)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Sportart speichern</button>
+          </form>
+        `);
+        document.getElementById("customSportForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("csName").value.trim();
+          if (!name) return;
+          const color = document.getElementById("csColor").value;
+          const dist = document.getElementById("csDist").value;
+          const id = "custom_" + name.toLowerCase().replace(/[^a-z0-9]/g, "_") + "_" + Date.now().toString(36).slice(-3);
+          state.data.customSports.push({
+            id,
+            name,
+            primary: false,
+            hasDistance: dist !== "0",
+            unitType: dist === "0" ? "time" : dist,
+            color,
+            icon: "star",
+          });
+          closeModal();
+          showToast(`"${name}" hinzugefügt`);
+          afterDataChange();
+        });
+      }
+
+      function openSettingsModal() {
+        const cfg = state.config;
+        openModal("Einstellungen &amp; GitHub Gist Sync", `
+          <div class="card-sm" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div>
+              <div style="font-weight:700;">Erscheinungsbild</div>
+              <div class="small muted">Dunkles Matte-Design oder Light Mode</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="toggleThemeBtn">
+              ${cfg.theme === "light" ? "Dark Mode" : "Light Mode"}
+            </button>
+          </div>
+
+          <div class="field">
+            <label>GitHub Personal Access Token (nur Scope <code>gist</code> nötig)</label>
+            <input class="input" type="password" id="cfgToken" placeholder="ghp_..." value="${escapeHtml(cfg.githubToken)}" />
+          </div>
+          <div class="field">
+            <label>Gist ID</label>
+            <input class="input" type="text" id="cfgGistId" placeholder="z.B. a1b2c3d4e5f6..." value="${escapeHtml(cfg.gistId)}" />
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;margin:10px 0 14px;cursor:pointer;font-size:14px;">
+            <input type="checkbox" id="cfgAutoSync" ${cfg.autoSync ? "checked" : ""} />
+            Auto-Sync aktivieren (Pull beim Start, Push bei Änderung)
+          </label>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <button type="button" class="btn btn-primary" id="saveCfgBtn">Konfig speichern</button>
+            <button type="button" class="btn" id="createGistBtn">Neuen privaten Gist erstellen</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+            <button type="button" class="btn btn-sm" id="btnSyncNow">Jetzt syncen</button>
+            <button type="button" class="btn btn-sm" id="btnPull">Aus Gist laden</button>
+            <button type="button" class="btn btn-sm" id="btnPush">In Gist speichern</button>
+          </div>
+
+          <div class="card-sm" style="margin-bottom:12px;">
+            <div style="font-weight:700;margin-bottom:8px;">Lokales Backup (JSON)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btnExport">Export (.json)</button>
+              <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+                Import (.json)
+                <input type="file" accept="application/json" id="fileImport" style="display:none;" />
+              </label>
+            </div>
+          </div>
+
+          <details class="card-sm">
+            <summary style="cursor:pointer;font-weight:700;">GitHub Pages &amp; Gist Setup in 3 Schritten</summary>
+            <ol class="small muted" style="padding-left:18px;margin:8px 0 0;line-height:1.55;">
+              <li>Diese <code>index.html</code> in ein GitHub-Repo hochladen und in den Repo-Settings unter <strong>Pages</strong> aktivieren.</li>
+              <li>Unter <em>GitHub → Settings → Developer Settings → Tokens (classic)</em> einen Token nur mit Haken bei <strong>gist</strong> erzeugen und oben eintragen.</li>
+              <li>Auf <strong>„Neuen privaten Gist erstellen“</strong> klicken. Die Gist-ID auf dem zweiten Gerät (iPhone/Mac) eintragen – fertig!</li>
+            </ol>
+          </details>
+        `);
+
+        document.getElementById("toggleThemeBtn").addEventListener("click", () => {
+          state.config.theme = state.config.theme === "light" ? "dark" : "light";
+          saveConfig();
+          openSettingsModal();
+        });
+
+        const readCfgInputs = () => {
+          state.config.githubToken = document.getElementById("cfgToken").value.trim();
+          state.config.gistId = document.getElementById("cfgGistId").value.trim();
+          state.config.autoSync = document.getElementById("cfgAutoSync").checked;
+          saveConfig();
+        };
+
+        document.getElementById("saveCfgBtn").addEventListener("click", () => {
+          readCfgInputs();
+          showToast("Einstellungen gespeichert");
+        });
+        document.getElementById("createGistBtn").addEventListener("click", () => {
+          readCfgInputs();
+          createNewGist();
+        });
+        document.getElementById("btnSyncNow").addEventListener("click", () => {
+          readCfgInputs();
+          syncNow();
+        });
+        document.getElementById("btnPull").addEventListener("click", () => {
+          readCfgInputs();
+          pullFromGist(true).then((ok) => ok && showToast("Aus Gist geladen"));
+        });
+        document.getElementById("btnPush").addEventListener("click", () => {
+          readCfgInputs();
+          pushToGist().then((ok) => ok && showToast("In Gist gespeichert"));
+        });
+
+        document.getElementById("btnExport").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `sportlog-backup-${toLocalDateStr(new Date())}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("fileImport").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              state.data = mergeDatasets(state.data, parsed);
+              afterDataChange();
+              showToast("Backup importiert!");
+              closeModal();
+            } catch {
+              showToast("Ungültige JSON-Datei");
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      // ---------- Reusable Workout Row ----------
+      function renderWorkoutItem(w) {
+        const sp = getSport(w.sportId);
+        const dt = new Date(w.timestamp);
+        const dateLabel = `${formatWeekdayShort(dt)}, ${formatDateDE(dt)} · ${toLocalTimeStr(dt)}`;
+        const pace = calcPaceOrSpeed(sp, w.distanceKm, w.durationMin);
+        return `
+          <div class="workout-item">
+            <div class="workout-left" data-open-sport="${sp.id}" title="Zur Sportart-Übersicht">
+              <div class="sport-icon-wrap" style="--sport-color:${sp.color}">
+                ${ICONS[sp.icon] || ICONS.star}
+              </div>
+              <div class="workout-info">
+                <div class="workout-title">${escapeHtml(sp.name)}</div>
+                <div class="workout-sub">${dateLabel}${w.note ? " · " + escapeHtml(w.note) : ""}</div>
+                ${(w.distanceKm || w.durationMin || pace) ? `
+                  <div class="workout-metrics">
+                    ${w.distanceKm ? `<span class="pill">${fmtNumDE(w.distanceKm, 1)} km</span>` : ""}
+                    ${w.durationMin ? `<span class="pill">${Math.round(w.durationMin)} min</span>` : ""}
+                    ${pace ? `<span class="pill accent">${pace}</span>` : ""}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+            <div class="workout-actions">
+              <button class="icon-btn" style="width:34px;height:34px;" data-edit-id="${w.id}" title="Bearbeiten" aria-label="Bearbeiten">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button class="icon-btn" style="width:34px;height:34px;color:var(--danger);" data-del-id="${w.id}" title="Löschen" aria-label="Löschen">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ---------- View 1: Loggen ----------
+      function renderLogView(main) {
+        const now = new Date();
+        const wk = getISOWeekInfo(now);
+        const wkWorkouts = workoutsInRange(wk.start, wk.end);
+        const wkKm = wkWorkouts.reduce((a, w) => a + (w.distanceKm || 0), 0);
+
+        const mStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const mEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+        const mWorkouts = workoutsInRange(mStart, mEnd);
+        const mKm = mWorkouts.reduce((a, w) => a + (w.distanceKm || 0), 0);
+
+        const allSports = getAllSports();
+        const q = state.sportSearch.trim().toLowerCase();
+        const visibleSports = q
+          ? allSports.filter((s) => s.name.toLowerCase().includes(q))
+          : (state.showAllSports ? allSports : allSports.filter((s) => s.primary));
+
+        const recent = sortedWorkouts().slice(0, 5);
+
+        main.innerHTML = `
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="kpi-label">Diese Woche (KW ${wk.week})</div>
+              <div class="kpi-value">${wkWorkouts.length} <span style="font-size:14px;font-weight:600;color:var(--text-muted)">Einheiten</span></div>
+              <div class="kpi-sub">${wkKm > 0 ? `${fmtNumDE(wkKm, 1)} km unterwegs` : "Fokus auf Konstanz"}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">${now.toLocaleDateString("de-DE", { month: "long", year: "numeric" })}</div>
+              <div class="kpi-value">${mWorkouts.length} <span style="font-size:14px;font-weight:600;color:var(--text-muted)">Einheiten</span></div>
+              <div class="kpi-sub">${mKm > 0 ? `${fmtNumDE(mKm, 1)} km gesamt` : "Guter Start"}</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <section class="card">
+              <div class="section-title">
+                <span>Training loggen</span>
+                <button class="btn btn-sm" id="toggleAllSportsBtn">
+                  ${state.showAllSports ? "Weniger zeigen" : "+ Weitere Sportarten"}
+                </button>
+              </div>
+              <input class="input" id="sportSearchInput" placeholder="Sportart suchen…" value="${escapeHtml(state.sportSearch)}" style="margin-bottom:12px;" />
+              <div class="sport-grid">
+                ${visibleSports.map((s) => `
+                  <button class="sport-card" style="--sport-color:${s.color}" data-log-sport="${s.id}">
+                    <div class="sport-icon-wrap" style="--sport-color:${s.color}">
+                      ${ICONS[s.icon] || ICONS.star}
+                    </div>
+                    <div class="sport-name">${escapeHtml(s.name)}</div>
+                    <div class="sport-meta">${s.hasDistance ? "Distanz &amp; Dauer" : "Quick-Log"}</div>
+                  </button>
+                `).join("")}
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="section-title">
+                <span>Zuletzt geloggt</span>
+                <button class="btn btn-sm" id="goHistoryBtn">Alle</button>
+              </div>
+              <div class="workout-list">
+                ${recent.length ? recent.map(renderWorkoutItem).join("") : `<div class="muted small">Noch keine Einheiten vorhanden.</div>`}
+              </div>
+            </section>
+          </div>
+        `;
+
+        document.getElementById("toggleAllSportsBtn").addEventListener("click", () => {
+          state.showAllSports = !state.showAllSports;
+          render();
+        });
+        document.getElementById("sportSearchInput").addEventListener("input", (e) => {
+          state.sportSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const inp = document.getElementById("sportSearchInput");
+          inp.focus();
+          inp.setSelectionRange(pos, pos);
+        });
+        document.getElementById("goHistoryBtn").addEventListener("click", () => switchView("history"));
+        main.querySelectorAll("[data-log-sport]").forEach((btn) => {
+          btn.addEventListener("click", () => openWorkoutModal({ sportId: btn.dataset.logSport }));
+        });
+        bindWorkoutRowEvents(main);
+      }
+
+      // ---------- View 2: Verlauf (History) ----------
+      function renderHistoryView(main) {
+        const mode = state.historyMode;
+        const filter = state.historySportFilter;
+        const cur = state.historyCursor;
+        const allSports = getAllSports();
+        const todayStr = toLocalDateStr(new Date());
+
+        let label = "";
+        let list = [];
+        let visualHtml = "";
+
+        if (mode === "week") {
+          const wk = getISOWeekInfo(cur);
+          label = `KW ${wk.week} · ${formatDateDE(wk.start)} – ${formatDateDE(wk.end)}`;
+          list = workoutsInRange(wk.start, wk.end, filter);
+
+          const days = [];
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(wk.start.getFullYear(), wk.start.getMonth(), wk.start.getDate() + i);
+            const ds = toLocalDateStr(d);
+            const dItems = list.filter((w) => toLocalDateStr(new Date(w.timestamp)) === ds);
+            days.push(`
+              <div class="week-day ${ds === todayStr ? "today" : ""} ${state.historySelectedDay === ds ? "selected" : ""}" data-pick-day="${ds}">
+                <div class="week-day-name">${formatWeekdayShort(d)}</div>
+                <div class="week-day-num">${d.getDate()}.</div>
+                <div class="week-dots">
+                  ${dItems.map((w) => `<span class="dot" style="background:${getSport(w.sportId).color}"></span>`).join("")}
+                </div>
+              </div>
+            `);
+          }
+          visualHtml = `<div class="week-bars">${days.join("")}</div>`;
+        } else {
+          const mStart = new Date(cur.getFullYear(), cur.getMonth(), 1);
+          const mEnd = new Date(cur.getFullYear(), cur.getMonth() + 1, 0, 23, 59, 59, 999);
+          label = formatMonthYear(mStart);
+          list = workoutsInRange(mStart, mEnd, filter);
+
+          const firstWeekday = (mStart.getDay() || 7) - 1; // Mo=0
+          const daysInMonth = mEnd.getDate();
+          const heads = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((h) => `<div class="cal-head">${h}</div>`).join("");
+          let cells = "";
+          for (let i = 0; i < firstWeekday; i++) cells += `<div class="cal-cell empty"></div>`;
+          for (let day = 1; day <= daysInMonth; day++) {
+            const d = new Date(cur.getFullYear(), cur.getMonth(), day);
+            const ds = toLocalDateStr(d);
+            const dItems = list.filter((w) => toLocalDateStr(new Date(w.timestamp)) === ds);
+            cells += `
+              <div class="cal-cell ${ds === todayStr ? "today" : ""} ${state.historySelectedDay === ds ? "selected" : ""}" data-pick-day="${ds}">
+                <div class="cal-num">${day}</div>
+                <div class="week-dots" style="justify-content:flex-start;">
+                  ${dItems.slice(0, 4).map((w) => `<span class="dot" style="background:${getSport(w.sportId).color}"></span>`).join("")}
+                </div>
+              </div>
+            `;
+          }
+          visualHtml = `<div class="cal-grid">${heads}${cells}</div>`;
+        }
+
+        const totalMin = list.reduce((a, w) => a + (w.durationMin || 0), 0);
+        const totalKm = list.reduce((a, w) => a + (w.distanceKm || 0), 0);
+        const displayed = state.historySelectedDay
+          ? list.filter((w) => toLocalDateStr(new Date(w.timestamp)) === state.historySelectedDay)
+          : list;
+
+        main.innerHTML = `
+          <div class="card" style="margin-bottom:16px;">
+            <div class="period-bar">
+              <div class="segmented">
+                <button class="seg-btn ${mode === "week" ? "active" : ""}" data-hmode="week">Wochenbasis</button>
+                <button class="seg-btn ${mode === "month" ? "active" : ""}" data-hmode="month">Monatsbasis</button>
+              </div>
+              <div class="period-nav">
+                <button class="icon-btn" id="hPrev" aria-label="Zurück">‹</button>
+                <div class="period-label">${label}</div>
+                <button class="icon-btn" id="hNext" aria-label="Vor">›</button>
+                <button class="btn btn-sm" id="hToday">Heute</button>
+              </div>
+              <select class="input" id="hSportFilter" style="width:auto;min-width:160px;">
+                <option value="all" ${filter === "all" ? "selected" : ""}>Alle Sportarten</option>
+                ${allSports.map((s) => `<option value="${s.id}" ${filter === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+              </select>
+            </div>
+            ${visualHtml}
+          </div>
+
+          <div class="kpi-row cols-4" style="grid-template-columns:repeat(3,1fr);">
+            <div class="kpi">
+              <div class="kpi-label">Einheiten</div>
+              <div class="kpi-value">${list.length}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Gesamt-Dauer</div>
+              <div class="kpi-value">${totalMin ? `${fmtNumDE(totalMin / 60, 1)} h` : "–"}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Distanz (Lauf/Rad)</div>
+              <div class="kpi-value">${totalKm ? `${fmtNumDE(totalKm, 1)} km` : "–"}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span>${state.historySelectedDay ? `Einheiten am ${formatDateDE(state.historySelectedDay + "T12:00:00")}` : "Alle Einheiten im Zeitraum"}</span>
+              ${state.historySelectedDay ? `<button class="btn btn-sm" id="clearDayFilter">Filter aufheben</button>` : ""}
+            </div>
+            <div class="workout-list">
+              ${displayed.length ? displayed.map(renderWorkoutItem).join("") : `<div class="muted small">Keine Einheiten in diesem Zeitraum.</div>`}
+            </div>
+          </div>
+        `;
+
+        main.querySelectorAll("[data-hmode]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.historyMode = b.dataset.hmode;
+            state.historySelectedDay = null;
+            render();
+          });
+        });
+        document.getElementById("hPrev").addEventListener("click", () => {
+          const d = new Date(state.historyCursor);
+          if (state.historyMode === "week") d.setDate(d.getDate() - 7);
+          else d.setMonth(d.getMonth() - 1);
+          state.historyCursor = d;
+          state.historySelectedDay = null;
+          render();
+        });
+        document.getElementById("hNext").addEventListener("click", () => {
+          const d = new Date(state.historyCursor);
+          if (state.historyMode === "week") d.setDate(d.getDate() + 7);
+          else d.setMonth(d.getMonth() + 1);
+          state.historyCursor = d;
+          state.historySelectedDay = null;
+          render();
+        });
+        document.getElementById("hToday").addEventListener("click", () => {
+          state.historyCursor = new Date();
+          state.historySelectedDay = null;
+          render();
+        });
+        document.getElementById("hSportFilter").addEventListener("change", (e) => {
+          state.historySportFilter = e.target.value;
+          render();
+        });
+        main.querySelectorAll("[data-pick-day]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const ds = el.dataset.pickDay;
+            state.historySelectedDay = state.historySelectedDay === ds ? null : ds;
+            render();
+          });
+        });
+        const clr = document.getElementById("clearDayFilter");
+        if (clr) clr.addEventListener("click", () => { state.historySelectedDay = null; render(); });
+        bindWorkoutRowEvents(main);
+      }
+
+      // ---------- View 3: Sportarten (Overview + Detail) ----------
+      function renderSportsView(main) {
+        if (state.selectedSportId) {
+          renderSportDetail(main, state.selectedSportId);
+          return;
+        }
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const all = getAllSports();
+        const ws = sortedWorkouts();
+
+        main.innerHTML = `
+          <div class="card">
+            <div class="section-title">
+              <span>Sportarten</span>
+              <button class="btn btn-sm btn-primary" id="addCustomSportBtn">+ Eigene Sportart</button>
+            </div>
+            <div class="sport-grid">
+              ${all.map((s) => {
+                const items = ws.filter((w) => w.sportId === s.id);
+                const thisYear = items.filter((w) => new Date(w.timestamp).getFullYear() === curYear).length;
+                const last = items[0];
+                return `
+                  <button class="sport-card" style="--sport-color:${s.color}" data-open-sport="${s.id}">
+                    <div class="sport-icon-wrap" style="--sport-color:${s.color}">
+                      ${ICONS[s.icon] || ICONS.star}
+                    </div>
+                    <div class="sport-name">${escapeHtml(s.name)}</div>
+                    <div class="sport-meta">${thisYear}× in ${curYear} · Gesamt ${items.length}</div>
+                    <div class="sport-meta">${last ? `Zuletzt: ${formatDateDE(last.timestamp)}` : "Noch nie"}</div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        document.getElementById("addCustomSportBtn").addEventListener("click", openCustomSportModal);
+        main.querySelectorAll("[data-open-sport]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedSportId = el.dataset.openSport;
+            render();
+          });
+        });
+      }
+
+      function renderSportDetail(main, sportId) {
+        const sp = getSport(sportId);
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const items = sortedWorkouts().filter((w) => w.sportId === sportId);
+
+        const last30Start = new Date(now.getTime() - 30 * 86400000);
+        const last30Count = items.filter((w) => new Date(w.timestamp) >= last30Start).length;
+        const yearItems = items.filter((w) => new Date(w.timestamp).getFullYear() === curYear);
+        const yearCount = yearItems.length;
+
+        const totalKmYear = yearItems.reduce((a, w) => a + (w.distanceKm || 0), 0);
+        const totalMinAll = items.reduce((a, w) => a + (w.durationMin || 0), 0);
+        const distItems = items.filter((w) => w.distanceKm && w.distanceKm > 0);
+        const avgDist = distItems.length ? distItems.reduce((a, w) => a + w.distanceKm, 0) / distItems.length : 0;
+        const longest = distItems.reduce((best, w) => (!best || w.distanceKm > best.distanceKm ? w : best), null);
+        const paceItems = items.filter((w) => w.distanceKm && w.durationMin);
+        const avgPaceStr = paceItems.length
+          ? calcPaceOrSpeed(
+              sp,
+              paceItems.reduce((a, w) => a + w.distanceKm, 0),
+              paceItems.reduce((a, w) => a + w.durationMin, 0)
+            )
+          : "";
+
+        // Last 6 months bar chart
+        const bars = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const count = items.filter((w) => {
+            const wd = new Date(w.timestamp);
+            return wd.getFullYear() === d.getFullYear() && wd.getMonth() === d.getMonth();
+          }).length;
+          bars.push({
+            lbl: d.toLocaleDateString("de-DE", { month: "short" }),
+            count,
+          });
+        }
+        const maxBar = Math.max(1, ...bars.map((b) => b.count));
+
+        main.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="backToSports">← Alle Sportarten</button>
+            <button class="btn btn-primary btn-sm" id="quickLogSport">+ Jetzt ${escapeHtml(sp.name)} loggen</button>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div class="sport-icon-wrap" style="--sport-color:${sp.color};width:44px;height:44px;">
+                ${ICONS[sp.icon] || ICONS.star}
+              </div>
+              <div>
+                <h2 style="margin:0;font-size:22px;letter-spacing:-0.02em;">${escapeHtml(sp.name)}</h2>
+                <div class="muted small">Gesamt seit Aufzeichnung: ${items.length} Einheiten</div>
+              </div>
+            </div>
+
+            <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+              <div class="card-sm">
+                <div class="small muted">Letzte 30 Tage</div>
+                <div style="font-size:15px;margin-top:4px;">
+                  Du hast im letzten Monat <strong style="color:var(--accent);font-size:19px;">${last30Count} Mal</strong> ${escapeHtml(sp.name)} gemacht.
+                </div>
+              </div>
+              <div class="card-sm">
+                <div class="small muted">Jahresbilanz</div>
+                <div style="font-size:15px;margin-top:4px;">
+                  Im Jahr ${curYear} bisher <strong style="color:var(--accent);font-size:19px;">${yearCount} Mal</strong>.
+                </div>
+              </div>
+            </div>
+
+            ${(sp.hasDistance || totalMinAll > 0) ? `
+              <div class="kpi-row cols-4" style="margin-bottom:14px;">
+                ${sp.hasDistance ? `
+                  <div class="card-sm"><div class="kpi-label">Distanz ${curYear}</div><div class="kpi-value">${fmtNumDE(totalKmYear, 1)} km</div></div>
+                  <div class="card-sm"><div class="kpi-label">Ø Distanz</div><div class="kpi-value">${avgDist ? fmtNumDE(avgDist, 1) + " km" : "–"}</div></div>
+                  <div class="card-sm"><div class="kpi-label">${sp.unitType === "speed" ? "Ø Tempo" : "Ø Pace"}</div><div class="kpi-value" style="font-size:17px;">${avgPaceStr || "–"}</div></div>
+                  <div class="card-sm"><div class="kpi-label">Längste Einheit</div><div class="kpi-value">${longest ? fmtNumDE(longest.distanceKm, 1) + " km" : "–"}</div></div>
+                ` : `
+                  <div class="card-sm"><div class="kpi-label">Gesamt-Dauer</div><div class="kpi-value">${fmtNumDE(totalMinAll / 60, 1)} h</div></div>
+                `}
+              </div>
+            ` : ""}
+
+            <div class="small muted" style="font-weight:700;">Letzte 6 Monate</div>
+            <div class="bar-chart" style="--sport-color:${sp.color}">
+              ${bars.map((b) => `
+                <div class="bar-col">
+                  <div class="bar-val">${b.count || ""}</div>
+                  <div class="bar-fill" style="height:${Math.round((b.count / maxBar) * 84)}px;opacity:${b.count ? 1 : 0.25}"></div>
+                  <div class="bar-lbl">${b.lbl}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title"><span>Letzte Male</span></div>
+            <div class="workout-list">
+              ${items.length ? items.map(renderWorkoutItem).join("") : `<div class="muted small">Noch keine Einträge für ${escapeHtml(sp.name)}.</div>`}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("backToSports").addEventListener("click", () => {
+          state.selectedSportId = null;
+          render();
+        });
+        document.getElementById("quickLogSport").addEventListener("click", () => openWorkoutModal({ sportId: sp.id }));
+        bindWorkoutRowEvents(main);
+      }
+
+      // ---------- View 4: Wrapped (Spotify Style) ----------
+      function getWrappedRange() {
+        const m = state.wrappedMode;
+        const c = state.wrappedCursor;
+        if (m === "week") {
+          const wk = getISOWeekInfo(c);
+          return { start: wk.start, end: wk.end, title: `KW ${wk.week} · ${formatDateDE(wk.start)} – ${formatDateDE(wk.end)}` };
+        }
+        if (m === "month") {
+          const start = new Date(c.getFullYear(), c.getMonth(), 1);
+          const end = new Date(c.getFullYear(), c.getMonth() + 1, 0, 23, 59, 59, 999);
+          return { start, end, title: formatMonthYear(start) };
+        }
+        if (m === "year") {
+          const y = state.wrappedYear;
+          return {
+            start: new Date(y, 0, 1),
+            end: new Date(y, 11, 31, 23, 59, 59, 999),
+            title: `Sport-Jahr ${y}`,
+          };
+        }
+        const [fy, fm, fd] = state.wrappedCustomFrom.split("-").map(Number);
+        const [ty, tm, td] = state.wrappedCustomTo.split("-").map(Number);
+        const start = new Date(fy, (fm || 1) - 1, fd || 1, 0, 0, 0, 0);
+        const end = new Date(ty, (tm || 1) - 1, td || 1, 23, 59, 59, 999);
+        return { start, end, title: `${formatDateDE(start)} – ${formatDateDE(end)}` };
+      }
+
+      function computeWrappedStats(range) {
+        const list = workoutsInRange(range.start, range.end);
+        const total = list.length;
+        const countBySport = {};
+        let totalKm = 0;
+        let totalMin = 0;
+        let runKm = 0, runMin = 0;
+        let bikeKm = 0, bikeMin = 0;
+        let longest = null;
+        const weekdays = [0, 0, 0, 0, 0, 0, 0]; // Mo..So
+        const daytimes = { Morgen: 0, Mittag: 0, Nachmittag: 0, Abend: 0 };
+        const activeDaysSet = new Set();
+
+        for (const w of list) {
+          countBySport[w.sportId] = (countBySport[w.sportId] || 0) + 1;
+          totalKm += w.distanceKm || 0;
+          totalMin += w.durationMin || 0;
+          if (w.sportId === "laufen" && w.distanceKm && w.durationMin) {
+            runKm += w.distanceKm; runMin += w.durationMin;
+          }
+          if (["rennrad", "mountainbike", "gravel"].includes(w.sportId) && w.distanceKm && w.durationMin) {
+            bikeKm += w.distanceKm; bikeMin += w.durationMin;
+          }
+          if (w.distanceKm && (!longest || w.distanceKm > longest.distanceKm)) longest = w;
+
+          const d = new Date(w.timestamp);
+          const wdIdx = (d.getDay() || 7) - 1;
+          weekdays[wdIdx]++;
+          const h = d.getHours();
+          if (h < 11) daytimes.Morgen++;
+          else if (h < 14) daytimes.Mittag++;
+          else if (h < 18) daytimes.Nachmittag++;
+          else daytimes.Abend++;
+          activeDaysSet.add(toLocalDateStr(d));
+        }
+
+        const ranking = Object.entries(countBySport)
+          .map(([sportId, count]) => ({ sport: getSport(sportId), count, pct: total ? Math.round((count / total) * 100) : 0 }))
+          .sort((a, b) => b.count - a.count);
+
+        const wdNames = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+        const bestWdIdx = weekdays.indexOf(Math.max(...weekdays));
+        const bestTime = Object.entries(daytimes).sort((a, b) => b[1] - a[1])[0]?.[0] || "–";
+
+        let motto = "Stark durchgezogen!";
+        if (total === 0) motto = "Couch erfolgreich verteidigt.";
+        else if (total < 5) motto = "Solider Einstieg – da geht noch mehr.";
+        else if (total >= 20) motto = "Absolutes Konstanz-Monster!";
+
+        return {
+          range, total, ranking, totalKm, totalMin,
+          runPace: calcPaceOrSpeed({ unitType: "pace" }, runKm, runMin),
+          bikeSpeed: calcPaceOrSpeed({ unitType: "speed" }, bikeKm, bikeMin),
+          longest, weekdays, wdNames, bestWd: wdNames[bestWdIdx], bestTime,
+          activeDays: activeDaysSet.size, motto,
+        };
+      }
+
+      function stopWrappedAutoPlay() {
+        state.wrappedAutoPlay = false;
+        if (state.wrappedTimer) {
+          clearInterval(state.wrappedTimer);
+          state.wrappedTimer = null;
+        }
+      }
+
+      function toggleWrappedAutoPlay() {
+        if (state.wrappedAutoPlay) {
+          stopWrappedAutoPlay();
+          render();
+          return;
+        }
+        state.wrappedAutoPlay = true;
+        state.wrappedTimer = setInterval(() => {
+          state.wrappedSlide = (state.wrappedSlide + 1) % 5;
+          render();
+        }, 4200);
+        render();
+      }
+
+      function copyWrappedText(stats) {
+        const lines = [
+          `🏅 SportLog Wrapped · ${stats.range.title}`,
+          `Einheiten gesamt: ${stats.total} (${stats.activeDays} aktive Tage)`,
+          stats.totalKm > 0 ? `Distanz: ${fmtNumDE(stats.totalKm, 1)} km` : null,
+          stats.totalMin > 0 ? `Zeit: ${fmtNumDE(stats.totalMin / 60, 1)} h` : null,
+          "",
+          "Top Sportarten:",
+          ...stats.ranking.slice(0, 5).map((r, i) => `${i + 1}. ${r.sport.name}: ${r.count}× (${r.pct}%)`),
+        ].filter((l) => l !== null);
+        const text = lines.join("\n");
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("Wrapped als Text kopiert!");
+        } catch {
+          showToast("Konnte nicht kopieren");
+        }
+      }
+
+      function renderWrappedView(main) {
+        const range = getWrappedRange();
+        const s = computeWrappedStats(range);
+        const sl = state.wrappedSlide;
+
+        let slideBody = "";
+        if (sl === 0) {
+          slideBody = `
+            <div>
+              <div class="wrapped-kicker">${escapeHtml(range.title)}</div>
+              <div class="wrapped-big">${s.total}</div>
+              <div style="font-size:22px;font-weight:800;margin-top:6px;">Einheiten absolviert</div>
+              <p style="font-size:16px;opacity:0.85;margin-top:14px;max-width:420px;">${s.motto}</p>
+            </div>
+            <div style="font-size:13px;opacity:0.7;">${s.activeDays} aktive Tage · Tippe links/rechts zum Blättern</div>
+          `;
+        } else if (sl === 1) {
+          const maxC = s.ranking[0]?.count || 1;
+          slideBody = `
+            <div>
+              <div class="wrapped-kicker">Deine Sportarten im Ranking</div>
+              ${s.ranking.length ? s.ranking.slice(0, 5).map((r, i) => `
+                <div class="wrapped-rank-item">
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-weight:800;font-size:${i === 0 ? 18 : 15}px;">#${i + 1} ${escapeHtml(r.sport.name)}</div>
+                    <div class="wrapped-rank-bar" style="width:${Math.round((r.count / maxC) * 100)}%;background:${i === 0 ? "#B4F838" : r.sport.color};"></div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-weight:900;font-size:18px;">${r.count}×</div>
+                    <div style="font-size:11px;opacity:0.72;">${r.pct}%</div>
+                  </div>
+                </div>
+              `).join("") : `<div style="font-size:18px;font-weight:700;">Keine Einheiten in diesem Zeitraum.</div>`}
+            </div>
+            <div style="font-size:13px;opacity:0.7;">Top-Sportart: ${s.ranking[0] ? escapeHtml(s.ranking[0].sport.name) : "–"}</div>
+          `;
+        } else if (sl === 2) {
+          slideBody = `
+            <div>
+              <div class="wrapped-kicker">Unterwegs · Distanz &amp; Zeit</div>
+              <div class="wrapped-big">${s.totalKm > 0 ? fmtNumDE(s.totalKm, 1) : fmtNumDE(s.totalMin / 60, 1)}</div>
+              <div style="font-size:20px;font-weight:800;margin-top:4px;">${s.totalKm > 0 ? "Kilometer zurückgelegt" : "Stunden trainiert"}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;">
+                <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:12px;">
+                  <div style="font-size:11px;opacity:0.75;">Gesamtzeit</div>
+                  <div style="font-size:20px;font-weight:800;">${fmtNumDE(s.totalMin / 60, 1)} h</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:12px;">
+                  <div style="font-size:11px;opacity:0.75;">Ø Laufen / Rad</div>
+                  <div style="font-size:15px;font-weight:800;">${s.runPace || "–"} · ${s.bikeSpeed || "–"}</div>
+                </div>
+              </div>
+              ${s.longest ? `<div style="margin-top:14px;font-size:14px;opacity:0.9;">Längste Einheit: <strong>${fmtNumDE(s.longest.distanceKm, 1)} km</strong> (${escapeHtml(getSport(s.longest.sportId).name)}, ${formatDateDE(s.longest.timestamp)})</div>` : ""}
+            </div>
+            <div style="font-size:13px;opacity:0.7;">Ausdauer &amp; Konstanz zählen.</div>
+          `;
+        } else if (sl === 3) {
+          const maxW = Math.max(1, ...s.weekdays);
+          slideBody = `
+            <div>
+              <div class="wrapped-kicker">Dein Trainings-Rhythmus</div>
+              <div style="font-size:28px;font-weight:900;margin-bottom:6px;">Favorit: ${s.bestWd} · ${s.bestTime}</div>
+              <div style="opacity:0.8;margin-bottom:20px;">An ${s.activeDays} verschiedenen Tagen warst du aktiv.</div>
+              <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px;">
+                ${s.weekdays.map((c, i) => `
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;">
+                    <div style="font-size:11px;font-weight:700;">${c || ""}</div>
+                    <div style="width:100%;height:${Math.max(8, Math.round((c / maxW) * 84))}px;border-radius:8px;background:${s.wdNames[i] === s.bestWd ? "#B4F838" : "rgba(255,255,255,0.3)"};"></div>
+                    <div style="font-size:11px;opacity:0.8;">${s.wdNames[i]}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div style="font-size:13px;opacity:0.7;">Dein perfekter Slot: ${s.bestTime}</div>
+          `;
+        } else {
+          slideBody = `
+            <div>
+              <div class="wrapped-kicker">SportLog Wrapped · Poster</div>
+              <div style="font-size:22px;font-weight:900;margin-bottom:12px;">${escapeHtml(range.title)}</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+                <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:12px;">
+                  <div style="font-size:11px;opacity:0.7;">Einheiten</div>
+                  <div style="font-size:24px;font-weight:900;color:#B4F838;">${s.total}</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:12px;">
+                  <div style="font-size:11px;opacity:0.7;">Kilometer</div>
+                  <div style="font-size:22px;font-weight:900;">${fmtNumDE(s.totalKm, 0)}</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:12px;">
+                  <div style="font-size:11px;opacity:0.7;">Stunden</div>
+                  <div style="font-size:22px;font-weight:900;">${fmtNumDE(s.totalMin / 60, 1)}</div>
+                </div>
+              </div>
+              <div style="font-size:13px;line-height:1.7;">
+                ${s.ranking.slice(0, 5).map((r, i) => `<div><strong>${i + 1}.</strong> ${escapeHtml(r.sport.name)} — ${r.count}× (${r.pct}%)</div>`).join("")}
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-primary btn-block" id="copyWrappedBtn">Als Text kopieren</button>
+            </div>
+          `;
+        }
+
+        main.innerHTML = `
+          <div class="card" style="margin-bottom:16px;">
+            <div class="period-bar" style="margin-bottom:${state.wrappedMode === "custom" ? "12px" : "0"};">
+              <div class="segmented">
+                <button class="seg-btn ${state.wrappedMode === "week" ? "active" : ""}" data-wmode="week">Woche</button>
+                <button class="seg-btn ${state.wrappedMode === "month" ? "active" : ""}" data-wmode="month">Monat</button>
+                <button class="seg-btn ${state.wrappedMode === "year" ? "active" : ""}" data-wmode="year">Jahr</button>
+                <button class="seg-btn ${state.wrappedMode === "custom" ? "active" : ""}" data-wmode="custom">Eigener Zeitraum</button>
+              </div>
+              ${state.wrappedMode !== "custom" ? `
+                <div class="period-nav">
+                  <button class="icon-btn" id="wPrev">‹</button>
+                  <div class="period-label">${escapeHtml(range.title)}</div>
+                  <button class="icon-btn" id="wNext">›</button>
+                </div>
+              ` : ""}
+              <div class="segmented">
+                <button class="seg-btn ${state.wrappedDisplay === "story" ? "active" : ""}" data-wdisp="story">Story</button>
+                <button class="seg-btn ${state.wrappedDisplay === "overview" ? "active" : ""}" data-wdisp="overview">Übersicht</button>
+              </div>
+            </div>
+            ${state.wrappedMode === "custom" ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
+                <div class="field" style="margin:0;flex:1;min-width:140px;">
+                  <label>Von</label>
+                  <input class="input" type="date" id="wcFrom" value="${state.wrappedCustomFrom}" />
+                </div>
+                <div class="field" style="margin:0;flex:1;min-width:140px;">
+                  <label>Bis</label>
+                  <input class="input" type="date" id="wcTo" value="${state.wrappedCustomTo}" />
+                </div>
+                <button class="btn btn-primary" id="wcApply">Wrapped generieren</button>
+              </div>
+            ` : ""}
+          </div>
+
+          ${state.wrappedDisplay === "story" ? `
+            <div class="wrapped-stage wrapped-slide-${sl}" id="wrappedStage">
+              <div class="story-progress">
+                ${[0, 1, 2, 3, 4].map((i) => `
+                  <div class="progress-track"><div class="progress-fill ${i <= sl ? "done" : ""}"></div></div>
+                `).join("")}
+              </div>
+              ${slideBody}
+            </div>
+            <div class="wrapped-controls">
+              <button class="btn" id="wsPrev">← Zurück</button>
+              <button class="btn btn-sm" id="wsAuto">${state.wrappedAutoPlay ? "Pause" : "Auto-Play"}</button>
+              <button class="btn btn-primary" id="wsNext">Weiter →</button>
+            </div>
+          ` : `
+            <div class="card">
+              <div class="section-title">
+                <span>Gesamt-Übersicht · ${escapeHtml(range.title)}</span>
+                <button class="btn btn-primary btn-sm" id="copyWrappedBtnOverview">Als Text kopieren</button>
+              </div>
+              <div class="kpi-row cols-4">
+                <div class="card-sm"><div class="kpi-label">Einheiten</div><div class="kpi-value">${s.total}</div></div>
+                <div class="card-sm"><div class="kpi-label">Aktive Tage</div><div class="kpi-value">${s.activeDays}</div></div>
+                <div class="card-sm"><div class="kpi-label">Distanz</div><div class="kpi-value">${fmtNumDE(s.totalKm, 1)} km</div></div>
+                <div class="card-sm"><div class="kpi-label">Zeit</div><div class="kpi-value">${fmtNumDE(s.totalMin / 60, 1)} h</div></div>
+              </div>
+              <div class="workout-list">
+                ${s.ranking.map((r, i) => `
+                  <div class="workout-item">
+                    <div class="workout-left" data-open-sport="${r.sport.id}">
+                      <div class="sport-icon-wrap" style="--sport-color:${r.sport.color}">${ICONS[r.sport.icon] || ICONS.star}</div>
+                      <div>
+                        <div class="workout-title">#${i + 1} ${escapeHtml(r.sport.name)}</div>
+                        <div class="workout-sub">${r.pct}% Anteil</div>
+                      </div>
+                    </div>
+                    <div style="font-weight:900;font-size:18px;">${r.count}×</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `}
+        `;
+
+        main.querySelectorAll("[data-wmode]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.wrappedMode = b.dataset.wmode;
+            state.wrappedSlide = 0;
+            render();
+          });
+        });
+        main.querySelectorAll("[data-wdisp]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.wrappedDisplay = b.dataset.wdisp;
+            render();
+          });
+        });
+        const wPrev = document.getElementById("wPrev");
+        const wNext = document.getElementById("wNext");
+        if (wPrev) wPrev.addEventListener("click", () => {
+          if (state.wrappedMode === "year") state.wrappedYear--;
+          else if (state.wrappedMode === "month") { const d = new Date(state.wrappedCursor); d.setMonth(d.getMonth() - 1); state.wrappedCursor = d; }
+          else { const d = new Date(state.wrappedCursor); d.setDate(d.getDate() - 7); state.wrappedCursor = d; }
+          render();
+        });
+        if (wNext) wNext.addEventListener("click", () => {
+          if (state.wrappedMode === "year") state.wrappedYear++;
+          else if (state.wrappedMode === "month") { const d = new Date(state.wrappedCursor); d.setMonth(d.getMonth() + 1); state.wrappedCursor = d; }
+          else { const d = new Date(state.wrappedCursor); d.setDate(d.getDate() + 7); state.wrappedCursor = d; }
+          render();
+        });
+        const wcApply = document.getElementById("wcApply");
+        if (wcApply) wcApply.addEventListener("click", () => {
+          state.wrappedCustomFrom = document.getElementById("wcFrom").value;
+          state.wrappedCustomTo = document.getElementById("wcTo").value;
+          state.wrappedSlide = 0;
+          render();
+        });
+        const wsPrev = document.getElementById("wsPrev");
+        const wsNext = document.getElementById("wsNext");
+        const wsAuto = document.getElementById("wsAuto");
+        if (wsPrev) wsPrev.addEventListener("click", () => { state.wrappedSlide = (state.wrappedSlide + 4) % 5; render(); });
+        if (wsNext) wsNext.addEventListener("click", () => { state.wrappedSlide = (state.wrappedSlide + 1) % 5; render(); });
+        if (wsAuto) wsAuto.addEventListener("click", toggleWrappedAutoPlay);
+
+        const stage = document.getElementById("wrappedStage");
+        if (stage) {
+          let touchStartX = 0;
+          stage.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+          stage.addEventListener("touchend", (e) => {
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(dx) > 45) {
+              state.wrappedSlide = dx < 0 ? (state.wrappedSlide + 1) % 5 : (state.wrappedSlide + 4) % 5;
+              render();
+            }
+          }, { passive: true });
+          stage.addEventListener("click", (e) => {
+            if (e.target.closest("button")) return;
+            const rect = stage.getBoundingClientRect();
+            const isLeft = (e.clientX - rect.left) < rect.width * 0.35;
+            state.wrappedSlide = isLeft ? (state.wrappedSlide + 4) % 5 : (state.wrappedSlide + 1) % 5;
+            render();
+          });
+        }
+
+        const copyBtn = document.getElementById("copyWrappedBtn");
+        if (copyBtn) copyBtn.addEventListener("click", () => copyWrappedText(s));
+        const copyBtnOv = document.getElementById("copyWrappedBtnOverview");
+        if (copyBtnOv) copyBtnOv.addEventListener("click", () => copyWrappedText(s));
+        main.querySelectorAll("[data-open-sport]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedSportId = el.dataset.openSport;
+            switchView("sports");
+          });
+        });
+      }
+
+      // ---------- Shared Row Events ----------
+      function bindWorkoutRowEvents(container) {
+        container.querySelectorAll("[data-edit-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const w = state.data.workouts.find((x) => x.id === btn.dataset.editId);
+            if (w) openWorkoutModal({ workout: w });
+          });
+        });
+        container.querySelectorAll("[data-del-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openConfirmModal("Diese Einheit wirklich löschen?", () => {
+              deleteWorkout(btn.dataset.delId);
+            });
+          });
+        });
+        container.querySelectorAll("[data-open-sport]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedSportId = el.dataset.openSport;
+            switchView("sports");
+          });
+        });
+      }
+
+      // ---------- Main Render ----------
+      function render() {
+        const main = document.getElementById("appMain");
+        if (state.view === "log") renderLogView(main);
+        else if (state.view === "history") renderHistoryView(main);
+        else if (state.view === "sports") renderSportsView(main);
+        else if (state.view === "wrapped") renderWrappedView(main);
+      }
+
+      // ---------- Global Events & Init ----------
+      function init() {
+        loadLocal();
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (btn.dataset.view === "sports") state.selectedSportId = null;
+            switchView(btn.dataset.view);
+          });
+        });
+        document.getElementById("brandHome").addEventListener("click", () => switchView("log"));
+        document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+        document.getElementById("syncBadge").addEventListener("click", () => {
+          if (state.config.githubToken && state.config.gistId) syncNow();
+          else openSettingsModal();
+        });
+
+        // Mac Keyboard Shortcuts
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeModal();
+          if (state.view === "wrapped" && state.wrappedDisplay === "story" && !document.getElementById("modalRoot").innerHTML) {
+            if (e.key === "ArrowRight") { state.wrappedSlide = (state.wrappedSlide + 1) % 5; render(); }
+            if (e.key === "ArrowLeft") { state.wrappedSlide = (state.wrappedSlide + 4) % 5; render(); }
+          }
+        });
+
+        render();
+
+        // Auto-sync on load / focus
+        if (state.config.autoSync && state.config.githubToken && state.config.gistId) {
+          pullFromGist(true);
+        }
+        window.addEventListener("focus", () => {
+          if (state.config.autoSync && state.config.githubToken && state.config.gistId) {
+            pullFromGist(true);
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
